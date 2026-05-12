@@ -1,0 +1,3866 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1623">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="أمان">
+<link rel="manifest" id="pwa-manifest">
+<title>تطبيق أمان v14 — النظام الذكي للحضور والغياب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ══════════ TOKENS ══════════ */
+:root{
+  --bg:#0b1623;--bg2:#0e1e2f;--panel:#111f31;--panel2:#16293e;
+  --bdr:#1e3a55;--bdr2:#2a4d6e;
+  --sky:#2196f3;--sky-d:#1565c0;--sky-l:rgba(33,150,243,.13);
+  --teal:#00897b;--teal-l:rgba(0,137,123,.13);
+  --red:#e53935;--red-l:rgba(229,57,53,.13);
+  --amber:#fb8c00;--amber-l:rgba(251,140,0,.13);
+  --gold:#ffc107;--gold-l:rgba(255,193,7,.13);
+  --green:#43a047;--green-l:rgba(67,160,71,.13);
+  --orange:#ff6f00;
+  --txt:#e8f1f8;--txt2:#7fa5c0;--txt3:#3d6278;
+  --sh:0 2px 12px rgba(0,0,0,.35);--sh2:0 6px 32px rgba(0,0,0,.5);
+  --r:12px;--r2:8px;--ez:cubic-bezier(.4,0,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:4px;}
+
+/* ══════════ SWITCH ROLE BAR (always on top) ══════════ */
+#switch-bar{
+  position:fixed;top:0;left:0;right:0;z-index:9999;
+  background:linear-gradient(135deg,#060f1b,#0d2236);
+  border-bottom:1px solid var(--bdr2);
+  padding:7px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  box-shadow:0 2px 18px rgba(0,0,0,.5);
+}
+.sb-role{
+  display:flex;align-items:center;gap:6px;
+  font-size:.75rem;font-weight:700;color:var(--gold);
+  background:var(--gold-l);border:1px solid rgba(255,193,7,.3);
+  padding:4px 11px;border-radius:16px;white-space:nowrap;
+}
+#btn-switch{
+  display:flex;align-items:center;gap:5px;
+  background:var(--orange);color:#fff;border:none;
+  padding:7px 15px;border-radius:20px;
+  font-family:'Cairo',sans-serif;font-size:.78rem;font-weight:800;
+  cursor:pointer;transition:all .2s var(--ez);
+  box-shadow:0 3px 14px rgba(255,111,0,.45);
+  animation:pulseOrg 2.5s infinite;white-space:nowrap;
+}
+@keyframes pulseOrg{0%,100%{box-shadow:0 3px 14px rgba(255,111,0,.4)}50%{box-shadow:0 4px 24px rgba(255,111,0,.75)}}
+#btn-switch:hover{background:#e65100;transform:scale(1.05);}
+.sb-title{font-size:.72rem;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;}
+
+/* ══════════ HEADER ══════════ */
+#hdr{
+  background:linear-gradient(135deg,#091828,#0d2236);
+  border-bottom:1px solid var(--bdr);
+  position:sticky;z-index:400;box-shadow:var(--sh2);
+  top:38px; /* below switch bar */
+}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 8px;}
+.brand{display:flex;align-items:center;gap:11px;}
+.brand-ico{
+  width:46px;height:46px;border-radius:13px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--sky-d),var(--gold));
+  display:flex;align-items:center;justify-content:center;font-size:1.5rem;
+  box-shadow:0 4px 18px rgba(33,150,243,.38);
+}
+.brand-name{font-size:1rem;font-weight:900;color:var(--txt);}
+.brand-sub{font-size:.67rem;color:var(--txt3);margin-top:1px;}
+.hdr-acts{display:flex;align-items:center;gap:7px;}
+#install-btn{
+  display:none;align-items:center;gap:5px;
+  background:var(--gold);color:#111;border:none;
+  padding:7px 14px;border-radius:20px;
+  font-family:'Cairo',sans-serif;font-size:.77rem;font-weight:800;
+  cursor:pointer;transition:all .2s var(--ez);
+  box-shadow:0 3px 14px rgba(255,193,7,.35);
+}
+#install-btn:hover{transform:translateY(-2px);}
+#install-btn.show{display:flex;}
+#net-badge{
+  display:flex;align-items:center;gap:4px;font-size:.7rem;font-weight:700;
+  padding:4px 10px;border-radius:16px;
+  background:var(--teal-l);color:var(--teal);border:1px solid rgba(0,137,123,.25);
+  transition:all .3s;
+}
+#net-badge.off{background:var(--red-l);color:var(--red);border-color:rgba(229,57,53,.25);}
+.hdr-meta{text-align:center;font-size:.68rem;color:var(--txt3);padding:4px 0 10px;}
+
+/* ══════════ NAV ══════════ */
+#nav{
+  display:flex;background:var(--bg2);border-bottom:1px solid var(--bdr);
+  overflow-x:auto;scrollbar-width:none;
+  position:sticky;top:calc(38px + 74px);z-index:399;
+}
+#nav::-webkit-scrollbar{display:none;}
+.tab{
+  padding:10px 16px;border:none;background:transparent;
+  color:var(--txt3);font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:700;
+  cursor:pointer;border-bottom:2.5px solid transparent;
+  transition:all .2s;white-space:nowrap;flex-shrink:0;position:relative;
+}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold);}
+.tab:hover:not(.on){color:var(--txt2);}
+.ndot{
+  position:absolute;top:8px;right:7px;
+  width:7px;height:7px;border-radius:50%;
+  background:var(--red);border:1.5px solid var(--bg2);display:none;
+}
+.ndot.show{display:block;}
+
+/* ══════════ PAGES ══════════ */
+.pg{display:none;padding:16px 15px;max-width:1020px;margin:0 auto;animation:pgIn .28s var(--ez);}
+.pg.on{display:block;}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* body offset because of fixed switch bar */
+#app-body{padding-top:38px;}
+
+/* ══════════ SWITCH ROLE MODAL ══════════ */
+#modal-switch-role{
+  position:fixed;inset:0;z-index:10000;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+#modal-switch-role.open{display:flex;}
+.sr-box{
+  background:var(--panel);border:1px solid var(--bdr2);border-radius:22px;
+  padding:28px 22px;width:min(94vw,420px);
+  box-shadow:0 20px 70px rgba(0,0,0,.7);animation:pgIn .3s var(--ez);text-align:center;
+}
+.sr-ico{font-size:2.8rem;margin-bottom:10px;}
+.sr-box h3{font-size:1.05rem;font-weight:900;color:var(--txt);margin-bottom:5px;}
+.sr-box p{font-size:.8rem;color:var(--txt2);margin-bottom:20px;line-height:1.5;}
+.sr-btns{display:flex;flex-direction:column;gap:9px;}
+.sr-btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:13px;border-radius:12px;border:none;
+  font-family:'Cairo',sans-serif;font-size:.9rem;font-weight:800;cursor:pointer;
+  transition:all .18s var(--ez);
+}
+.sr-btn:active{transform:scale(.97);}
+.sr-admin {background:linear-gradient(135deg,#1565c0,#1976d2);color:#fff;}
+.sr-teacher{background:linear-gradient(135deg,#00695c,#00897b);color:#fff;}
+.sr-parent {background:linear-gradient(135deg,#e65100,#fb8c00);color:#fff;}
+.sr-cancel {background:transparent;color:var(--txt2);border:1.5px solid var(--bdr2);}
+.sr-btn:hover{filter:brightness(1.12);transform:translateY(-1px);}
+
+/* ══════════ ADMIN TEACHER FILTER BAR ══════════ */
+#admin-teacher-filter{
+  background:linear-gradient(135deg,rgba(33,150,243,.08),rgba(255,193,7,.05));
+  border:1px solid var(--bdr2);border-radius:var(--r);
+  padding:12px 16px;margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+#admin-teacher-filter label{
+  font-size:.8rem;font-weight:800;color:var(--gold);white-space:nowrap;
+}
+#admin-filter-sel{
+  flex:1;min-width:200px;
+  padding:8px 14px;
+  background:var(--bg2);border:1.5px solid var(--bdr2);border-radius:var(--r2);
+  font-family:'Cairo',sans-serif;font-size:.86rem;color:var(--txt);
+  outline:none;cursor:pointer;transition:border-color .18s,box-shadow .18s;
+}
+#admin-filter-sel:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,193,7,.12);}
+.af-stats{display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+.af-badge{
+  font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:11px;
+  white-space:nowrap;
+}
+.af-badge.blue{background:var(--sky-l);color:var(--sky);border:1px solid rgba(33,150,243,.25);}
+.af-badge.red {background:var(--red-l);color:var(--red);border:1px solid rgba(229,57,53,.25);}
+.af-badge.amber{background:var(--amber-l);color:var(--amber);border:1px solid rgba(251,140,0,.25);}
+/* زر المسح الاحترافي */
+#btn-clear-logs{
+  display:flex;align-items:center;gap:5px;
+  background:transparent;color:var(--red);
+  border:1.5px solid rgba(229,57,53,.4);
+  padding:7px 14px;border-radius:10px;
+  font-family:'Cairo',sans-serif;font-size:.78rem;font-weight:800;
+  cursor:pointer;transition:all .2s var(--ez);white-space:nowrap;
+}
+#btn-clear-logs:hover{background:var(--red-l);border-color:var(--red);}
+
+/* ══════════ TEACHER SWITCHER ══════════ */
+#teacher-switcher-bar{
+  background:linear-gradient(135deg,var(--teal-l),rgba(0,137,123,.06));
+  border:1px solid rgba(0,137,123,.3);border-radius:var(--r);
+  padding:10px 14px;margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+#teacher-switcher-bar label{
+  font-size:.78rem;font-weight:800;color:var(--teal);white-space:nowrap;
+}
+#teacher-switcher-sel{
+  flex:1;min-width:180px;
+  padding:7px 12px;
+  background:var(--bg2);border:1.5px solid var(--teal);border-radius:var(--r2);
+  font-family:'Cairo',sans-serif;font-size:.86rem;color:var(--txt);
+  outline:none;cursor:pointer;transition:border-color .18s,box-shadow .18s;
+}
+#teacher-switcher-sel:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(33,150,243,.15);}
+.tsw-badge{
+  font-size:.72rem;font-weight:700;color:var(--teal);
+  background:var(--teal-l);border:1px solid rgba(0,137,123,.3);
+  padding:3px 9px;border-radius:12px;white-space:nowrap;
+}
+
+/* ══════════ ACTIVATION SCREEN ══════════ */
+#activation-screen{
+  position:fixed;inset:0;z-index:999;
+  background:radial-gradient(ellipse at 30% 40%,#0d2840,#060e18 70%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;padding-top:55px;
+}
+.act-card{
+  background:var(--panel);border:1px solid var(--bdr2);border-radius:20px;
+  padding:28px 22px;width:min(95vw,450px);text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);animation:pgIn .4s var(--ez);
+  max-height:calc(100vh - 80px);overflow-y:auto;
+}
+.act-shield{font-size:3rem;margin-bottom:12px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.act-title{font-size:1.2rem;font-weight:900;color:var(--txt);margin-bottom:3px;}
+.act-sub{font-size:.8rem;color:var(--txt2);margin-bottom:20px;line-height:1.5;}
+.act-step{
+  background:var(--panel2);border:1px solid var(--bdr);border-radius:10px;
+  padding:10px 13px;margin-bottom:9px;text-align:right;
+  display:flex;align-items:flex-start;gap:9px;
+}
+.act-step-ico{font-size:1.2rem;flex-shrink:0;margin-top:1px;}
+.act-step-txt{font-size:.8rem;color:var(--txt2);line-height:1.5;}
+.act-step-txt b{color:var(--txt);}
+.act-divider{
+  text-align:center;font-size:.73rem;color:var(--txt3);
+  margin:14px 0;position:relative;
+}
+.act-divider::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:var(--bdr);}
+.act-divider span{background:var(--panel);padding:0 10px;position:relative;}
+
+/* ══════════ HYBRID NAME INPUT (dropdown + manual) ══════════ */
+.hybrid-name-wrap{position:relative;margin-bottom:4px;}
+.hybrid-name-input{
+  width:100%;padding:9px 12px;
+  background:var(--bg2);border:1.5px solid var(--bdr);border-radius:var(--r2);
+  font-family:'Cairo',sans-serif;font-size:.88rem;color:var(--txt);
+  outline:none;transition:border-color .18s,box-shadow .18s;
+}
+.hybrid-name-input:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(33,150,243,.15);}
+.hybrid-dropdown{
+  position:absolute;top:calc(100% + 3px);left:0;right:0;z-index:500;
+  background:var(--panel);border:1.5px solid var(--sky);border-radius:10px;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);max-height:200px;overflow-y:auto;
+  display:none;
+}
+.hybrid-dropdown.open{display:block;}
+.hd-item{
+  padding:9px 14px;cursor:pointer;font-size:.85rem;
+  transition:background .15s;text-align:right;
+  border-bottom:1px solid var(--bdr);
+}
+.hd-item:last-child{border:none;}
+.hd-item:hover,.hd-item.focused{background:var(--sky-l);color:var(--sky);}
+.hd-empty{padding:10px 14px;font-size:.8rem;color:var(--txt3);text-align:center;}
+.hybrid-hint{font-size:.72rem;color:var(--txt3);margin-top:3px;text-align:right;}
+
+/* ══════════ CARDS ══════════ */
+.card{
+  background:var(--panel);border-radius:var(--r);
+  border:1px solid var(--bdr);box-shadow:var(--sh);
+  padding:18px;margin-bottom:14px;
+}
+.card-sm{padding:13px 16px;}
+.chd{
+  font-size:.9rem;font-weight:800;color:var(--txt);
+  margin-bottom:13px;padding-bottom:10px;
+  border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+}
+.chd-r{margin-right:auto;}
+
+/* ══════════ FORMS ══════════ */
+.fg{margin-bottom:11px;}
+.fg label{display:block;font-size:.76rem;font-weight:700;color:var(--txt2);margin-bottom:4px;}
+input,select,textarea{
+  width:100%;padding:9px 12px;background:var(--bg2);
+  border:1.5px solid var(--bdr);border-radius:var(--r2);
+  font-family:'Cairo',sans-serif;font-size:.88rem;color:var(--txt);
+  outline:none;transition:border-color .18s,box-shadow .18s;
+  -webkit-appearance:none;
+}
+input::placeholder{color:var(--txt3);}
+input:focus,select:focus,textarea:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(33,150,243,.15);}
+select option{background:var(--panel);}
+textarea{resize:vertical;min-height:62px;}
+.fdrop{
+  border:2px dashed var(--bdr2);border-radius:var(--r);
+  padding:20px;text-align:center;cursor:pointer;
+  transition:all .2s var(--ez);background:var(--bg2);position:relative;
+}
+.fdrop:hover,.fdrop.over{border-color:var(--sky);background:var(--sky-l);}
+.fdrop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;}
+.fdrop-ico{font-size:2rem;display:block;margin-bottom:5px;}
+.fdrop-txt{font-size:.82rem;color:var(--txt2);font-weight:600;}
+.fdrop-sub{font-size:.7rem;color:var(--txt3);margin-top:2px;}
+
+/* ══════════ BUTTONS ══════════ */
+.btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:9px 18px;border-radius:var(--r2);border:none;
+  font-family:'Cairo',sans-serif;font-size:.85rem;font-weight:700;
+  cursor:pointer;transition:all .18s var(--ez);white-space:nowrap;
+}
+.btn:active{transform:scale(.96);}
+.btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none;}
+.b-sky  {background:var(--sky);color:#fff;}  .b-sky:hover{background:#1e88e5;}
+.b-teal {background:var(--teal);color:#fff;} .b-teal:hover{background:#00796b;}
+.b-red  {background:var(--red);color:#fff;}  .b-red:hover{background:#c62828;}
+.b-amber{background:var(--amber);color:#fff;}.b-amber:hover{background:#ef6c00;}
+.b-gold {background:var(--gold);color:#111;} .b-gold:hover{background:#ffb300;}
+.b-green{background:var(--green);color:#fff;}.b-green:hover{background:#388e3c;}
+.b-ghost{background:transparent;color:var(--txt2);border:1.5px solid var(--bdr2);}
+.b-ghost:hover{background:var(--panel2);color:var(--txt);}
+.b-sm{padding:6px 12px;font-size:.77rem;border-radius:6px;}
+.b-full{width:100%;justify-content:center;}
+
+/* ══════════ GRID ══════════ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+@media(max-width:600px){.g2{grid-template-columns:1fr;}.g3{grid-template-columns:1fr 1fr;}}
+@media(max-width:380px){.g3{grid-template-columns:1fr;}}
+
+/* ══════════ BADGES ══════════ */
+.bk{display:inline-flex;align-items:center;padding:2px 8px;border-radius:16px;font-size:.71rem;font-weight:700;}
+.bk-sky   {background:var(--sky-l);color:var(--sky);}
+.bk-teal  {background:var(--teal-l);color:var(--teal);}
+.bk-red   {background:var(--red-l);color:var(--red);}
+.bk-amber {background:var(--amber-l);color:var(--amber);}
+.bk-gold  {background:var(--gold-l);color:var(--gold);}
+.bk-green {background:var(--green-l);color:var(--green);}
+.bk-muted {background:rgba(127,165,192,.1);color:var(--txt2);}
+
+/* ══════════ STATS ══════════ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr);}}
+.stat{background:var(--panel);border-radius:var(--r);border:1px solid var(--bdr);padding:14px 10px;text-align:center;box-shadow:var(--sh);}
+.stn{font-size:2rem;font-weight:900;line-height:1.1;}
+.stl{font-size:.68rem;color:var(--txt2);margin-top:3px;}
+
+/* ══════════ TABLE ══════════ */
+.tw{overflow-x:auto;}
+.tbl{width:100%;border-collapse:collapse;font-size:.81rem;}
+.tbl th{background:var(--bg2);padding:8px 11px;text-align:right;font-weight:800;color:var(--txt2);border-bottom:1px solid var(--bdr);white-space:nowrap;}
+.tbl td{padding:8px 11px;border-bottom:1px solid var(--bdr);vertical-align:middle;}
+.tbl tr:last-child td{border:none;}
+.tbl tr:hover td{background:var(--panel2);}
+
+/* ══════════ ATTENDANCE ROWS ══════════ */
+.arow{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:7px;padding:10px 13px;border-radius:10px;
+  margin-bottom:7px;border:1.5px solid var(--bdr);background:var(--panel2);
+  transition:all .18s var(--ez);
+}
+.arow.present{background:var(--teal-l);border-color:rgba(0,137,123,.4);}
+.arow.absent {background:var(--red-l);border-color:rgba(229,57,53,.4);}
+.arow.tardy  {background:var(--amber-l);border-color:rgba(251,140,0,.4);}
+.arow-name{font-weight:700;font-size:.87rem;}
+.arow-btns{display:flex;gap:4px;flex-wrap:wrap;}
+
+/* ══════════ NOTIF ITEMS ══════════ */
+.nitem{border-radius:10px;padding:12px 14px;margin-bottom:9px;border-right:3px solid var(--sky);background:var(--panel2);animation:nIn .3s var(--ez);}
+.nitem.absent{border-right-color:var(--red);}
+.nitem.tardy {border-right-color:var(--amber);}
+.nitem.just  {border-right-color:var(--teal);}
+.nitem.pend  {border-right-color:var(--txt3);opacity:.75;}
+@keyframes nIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.nhd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px;}
+.ntit{font-weight:800;font-size:.85rem;color:var(--txt);}
+.ntm{font-size:.7rem;color:var(--txt2);}
+.nbdy{font-size:.81rem;color:var(--txt2);margin-top:5px;line-height:1.5;}
+
+/* ══════════ NOTIF PREVIEW BOX ══════════ */
+.notif-preview{
+  background:linear-gradient(135deg,#0a1a0a,#0f2010);
+  border:1.5px solid rgba(67,160,71,.4);border-radius:14px;
+  padding:16px;margin-bottom:14px;
+}
+.np-title{font-size:.78rem;font-weight:800;color:var(--green);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.np-msg{background:var(--panel2);border-radius:10px;padding:12px 14px;margin-bottom:7px;}
+.np-label{font-size:.66rem;font-weight:800;color:var(--txt3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
+.np-text{font-size:.83rem;color:var(--txt);line-height:1.6;}
+.np-channels{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+
+/* ══════════ PHONE MOCKUP ══════════ */
+#phone-section{
+  background:linear-gradient(160deg,#060f1b,#0e1f30);
+  border-radius:var(--r);padding:22px 16px;margin-bottom:14px;
+  border:1px solid var(--bdr);
+}
+.phone-lbl{
+  text-align:center;color:var(--txt3);font-size:.69rem;font-weight:700;
+  letter-spacing:1.2px;text-transform:uppercase;margin-bottom:14px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.phone-out{
+  max-width:290px;margin:0 auto;background:#0a0a0a;border-radius:42px;padding:9px;
+  box-shadow:0 0 0 1px #1a1a1a,0 0 0 3px #080808,0 18px 60px rgba(0,0,0,.8);position:relative;
+}
+.phone-out::before{
+  content:'';position:absolute;top:9px;left:50%;transform:translateX(-50%);
+  width:72px;height:18px;background:#0a0a0a;border-radius:0 0 12px 12px;z-index:5;
+}
+.phone-scr{background:#0d0d0d;border-radius:34px;min-height:360px;overflow:hidden;display:flex;flex-direction:column;}
+.phone-bar{background:#111;padding:28px 15px 8px;display:flex;justify-content:space-between;align-items:center;}
+.ptime{color:#fff;font-size:.76rem;font-weight:800;}
+.picons{color:#aaa;font-size:.68rem;}
+.phone-area{padding:7px;flex:1;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:280px;}
+.pn{
+  background:rgba(255,255,255,.09);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px 13px;
+  animation:pnIn .4s var(--ez);
+}
+@keyframes pnIn{from{opacity:0;transform:translateY(-12px) scale(.93)}to{opacity:1;transform:none}}
+.pn-app{font-size:.62rem;color:#607d8b;margin-bottom:3px;}
+.pn-tit{font-size:.75rem;font-weight:800;color:#fff;}
+.pn-bdy{font-size:.69rem;color:#bbb;margin-top:3px;line-height:1.45;}
+.pn-ts{font-size:.61rem;color:#455a64;margin-top:4px;}
+.pn-acts{display:flex;gap:6px;margin-top:7px;}
+.pn-btn{
+  flex:1;padding:5px;border-radius:7px;border:none;
+  background:rgba(255,255,255,.1);color:#90caf9;
+  font-family:'Cairo',sans-serif;font-size:.65rem;font-weight:700;cursor:pointer;
+}
+.phone-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--txt3);gap:7px;padding:20px;text-align:center;font-size:.72rem;}
+
+/* ══════════ OFFLINE BANNER ══════════ */
+#off-banner{
+  display:none;background:var(--amber-l);border:1px solid rgba(251,140,0,.3);
+  border-radius:var(--r2);padding:10px 14px;margin-bottom:12px;
+  font-size:.81rem;color:var(--amber);align-items:center;gap:8px;
+}
+#off-banner.show{display:flex;}
+
+/* ══════════ TOAST ══════════ */
+#toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9998;display:flex;flex-direction:column;gap:5px;align-items:center;width:min(92vw,420px);pointer-events:none;}
+.toast{
+  background:var(--panel);color:var(--txt);padding:10px 18px;border-radius:22px;
+  font-size:.82rem;font-weight:600;box-shadow:0 4px 24px rgba(0,0,0,.5);
+  border:1px solid var(--bdr2);width:100%;text-align:center;
+  animation:tIn .3s var(--ez),tOut .3s 2.9s forwards;pointer-events:all;
+}
+.toast.ok {border-color:rgba(0,137,123,.4);color:var(--teal);}
+.toast.err{border-color:rgba(229,57,53,.4);color:var(--red);}
+.toast.wrn{border-color:rgba(251,140,0,.4);color:var(--amber);}
+@keyframes tIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes tOut{to{opacity:0;transform:translateY(12px)}}
+
+/* ══════════ MODALS ══════════ */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:800;display:flex;align-items:center;justify-content:center;animation:pgIn .2s;}
+.modal{background:var(--panel);border-radius:18px;padding:22px 20px;width:min(94vw,500px);border:1px solid var(--bdr2);box-shadow:0 16px 60px rgba(0,0,0,.6);animation:pgIn .25s;}
+.mhd{font-size:.97rem;font-weight:800;color:var(--txt);margin-bottom:13px;}
+.macts{display:flex;gap:7px;margin-top:13px;justify-content:flex-end;flex-wrap:wrap;}
+
+/* ══════════ QR ══════════ */
+#qr-wrap{display:none;flex-direction:column;align-items:center;gap:11px;padding:14px;}
+#qr-inner{background:#fff;padding:14px;border-radius:14px;box-shadow:0 4px 24px rgba(33,150,243,.3);}
+
+/* ══════════ IMPORT PREVIEW ══════════ */
+#imp-prev{background:var(--bg2);border-radius:10px;padding:12px;font-size:.79rem;color:var(--txt2);border:1px solid var(--bdr);margin-top:10px;display:none;}
+.prow{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--bdr);}
+.prow:last-child{border:none;}
+
+/* ══════════ JUST BOX ══════════ */
+.just-box{background:var(--teal-l);border:1px solid rgba(0,137,123,.25);border-radius:10px;padding:12px 14px;margin-top:12px;}
+.just-hd{font-size:.77rem;font-weight:800;color:var(--teal);margin-bottom:7px;}
+
+/* ══════════ PARENT INFO TOOLTIP ══════════ */
+#modal-wali-info{
+  position:fixed;inset:0;z-index:9500;
+  background:rgba(0,0,0,.65);backdrop-filter:blur(5px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+#modal-wali-info.open{display:flex;}
+.wali-box{
+  background:var(--panel);border:1px solid var(--bdr2);border-radius:18px;
+  padding:22px 20px;width:min(92vw,380px);
+  box-shadow:0 16px 60px rgba(0,0,0,.65);animation:pgIn .25s var(--ez);
+}
+.wali-header{display:flex;align-items:center;gap:11px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--bdr);}
+.wali-avatar{
+  width:46px;height:46px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--red-l),var(--amber-l));
+  border:2px solid var(--red);
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem;
+}
+.wali-stname{font-size:1rem;font-weight:900;color:var(--txt);}
+.wali-grp{font-size:.72rem;color:var(--txt3);margin-top:2px;}
+.wali-rows{display:flex;flex-direction:column;gap:9px;margin-bottom:16px;}
+.wali-row{
+  display:flex;align-items:center;gap:10px;
+  background:var(--panel2);border-radius:9px;padding:9px 13px;
+}
+.wali-row-ico{font-size:1.1rem;flex-shrink:0;}
+.wali-row-lbl{font-size:.7rem;color:var(--txt3);margin-bottom:1px;}
+.wali-row-val{font-size:.88rem;font-weight:700;color:var(--txt);}
+.wali-row-val.empty{color:var(--txt3);font-weight:400;font-style:italic;}
+.wali-hist{margin-top:4px;}
+.wali-hist-title{font-size:.73rem;font-weight:800;color:var(--txt2);margin-bottom:7px;display:flex;align-items:center;gap:5px;}
+.wali-hist-item{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:7px;margin-bottom:4px;
+  font-size:.76rem;background:var(--panel2);
+}
+
+/* ══════════ PARENT MULTI-CHILD ══════════ */
+.child-section{margin-bottom:18px;}
+.child-section-hd{
+  display:flex;align-items:center;gap:8px;
+  font-size:.82rem;font-weight:800;color:var(--sky);
+  padding:8px 12px;background:var(--sky-l);
+  border-radius:9px;margin-bottom:8px;
+  border-right:3px solid var(--sky);
+}
+
+/* ══════════ RISK ALERT ROW ══════════ */
+.risk-row{
+  background:linear-gradient(90deg,rgba(229,57,53,.18),rgba(229,57,53,.06)) !important;
+  border-right:4px solid var(--red) !important;
+  animation:riskPulse 2.5s infinite;
+}
+@keyframes riskPulse{0%,100%{box-shadow:inset 0 0 0 0 rgba(229,57,53,0)}50%{box-shadow:inset 0 0 12px 0 rgba(229,57,53,.18)}}
+.risk-badge-danger{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--red);color:#fff;
+  padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:900;
+  animation:riskPulse 1.5s infinite;
+}
+#danger-counter-card{
+  background:linear-gradient(135deg,rgba(229,57,53,.15),rgba(229,57,53,.05));
+  border:2px solid rgba(229,57,53,.5);border-radius:var(--r);
+  padding:12px 16px;margin-bottom:14px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.danger-counter-num{
+  font-size:2.2rem;font-weight:900;color:var(--red);line-height:1;
+}
+.danger-counter-lbl{font-size:.8rem;color:var(--txt2);}
+/* فلتر التقارير */
+.report-filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;align-items:center;}
+.report-filters select,.report-filters input{
+  flex:1;min-width:130px;padding:6px 10px;
+  background:var(--bg2);border:1.5px solid var(--bdr);border-radius:var(--r2);
+  font-family:'Cairo',sans-serif;font-size:.82rem;color:var(--txt);outline:none;
+}
+/* ══════════ MODAL PHONE — BOTTOM SHEET ══════════ */
+#modal-phone{
+  align-items:flex-end !important;
+  padding:0 !important;
+  background:rgba(0,0,0,.65);
+}
+#modal-phone-inner{
+  width:min(100vw,440px);
+  margin:0 auto;
+}
+
+.stitle{font-size:.82rem;font-weight:800;color:var(--txt2);margin-bottom:11px;padding-bottom:8px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.4px;}
+.empty{padding:24px;text-align:center;color:var(--txt3);font-size:.81rem;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.empty span:first-child{font-size:1.8rem;}
+.parent-card{background:linear-gradient(135deg,var(--sky-l),transparent);border:1.5px solid rgba(33,150,243,.25);border-radius:var(--r);padding:18px;margin-bottom:14px;}
+#trusted-banner{display:none;background:linear-gradient(135deg,var(--teal-l),transparent);border:1px solid rgba(0,137,123,.3);border-radius:var(--r2);padding:10px 14px;margin-bottom:12px;font-size:.82rem;color:var(--teal);align-items:center;gap:8px;}
+#trusted-banner.show{display:flex;}
+
+/* ══════════ LOGIN TABS ══════════ */
+.login-tabs{display:flex;gap:0;border:1.5px solid var(--bdr2);border-radius:10px;overflow:hidden;margin-bottom:14px;}
+.login-tab{
+  flex:1;padding:9px 8px;border:none;background:transparent;
+  color:var(--txt3);font-family:'Cairo',sans-serif;font-size:.8rem;font-weight:700;
+  cursor:pointer;transition:all .2s var(--ez);
+}
+.login-tab.active{background:var(--sky);color:#fff;}
+.login-tab.active.teal{background:var(--teal);}
+.login-tab.active.amber{background:var(--amber);}
+.login-tab:not(.active):hover{background:var(--sky-l);color:var(--sky);}
+.login-pane{display:none;}
+.login-pane.active{display:block;}
+
+/* شاشة أول دخول — تعيين كلمة مرور */
+#first-login-screen{
+  position:fixed;inset:0;z-index:1000;
+  background:radial-gradient(ellipse at 30% 40%,#0d2840,#060e18 70%);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;padding-top:55px;
+}
+#first-login-screen.open{display:flex;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     SWITCH ROLE BAR — ALWAYS VISIBLE
+══════════════════════════════════════════════ -->
+<div id="switch-bar">
+  <div class="sb-role" id="sb-role-label">🛡️ غير محدد</div>
+  <div class="sb-title" id="sb-user-label">تطبيق أمان</div>
+  <button id="btn-switch" onclick="openSwitchModal()">🔄 تبديل الدور</button>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SWITCH ROLE MODAL
+══════════════════════════════════════════════ -->
+<div id="modal-switch-role">
+  <div class="sr-box">
+    <div class="sr-ico">🔄</div>
+    <h3>تبديل الدور</h3>
+    <p>اختر الواجهة التي تريد الانتقال إليها. البيانات تبقى محفوظة.</p>
+    <div class="sr-btns">
+      <button class="sr-btn sr-admin" onclick="switchRoleTo('admin')">🛡️ واجهة المدير</button>
+      <button class="sr-btn sr-teacher" onclick="switchRoleTo('teacher')">👨‍🏫 واجهة الأستاذ</button>
+      <button class="sr-btn sr-parent" onclick="switchRoleTo('parent')">👨‍👧 واجهة الولي</button>
+      <button class="sr-btn sr-cancel" onclick="closeSwitchModal()">إلغاء</button>
+    </div></div>
+</div>
+
+<!-- نافذة دخول الولي — تدعم Email + QR -->
+<div id="modal-parent-picker" style="position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px;">
+  <div class="sr-box" style="width:min(94vw,430px)">
+    <div class="sr-ico">👨‍👧</div>
+    <h3>دخول ولي الأمر</h3>
+    <div class="login-tabs" id="modal-parent-tabs" style="margin-bottom:14px">
+      <button class="login-tab active" onclick="switchModalParentTab('code')">🔢 بالكود</button>
+      <button class="login-tab" onclick="switchModalParentTab('qr')">📱 رمز QR</button>
+    </div>
+    <!-- Code Pane -->
+    <div id="modal-parent-code-pane">
+      <p style="font-size:.8rem;color:var(--txt2);margin-bottom:10px;text-align:right">أدخل كود التلميذ الذي سلّمه المدير.<br><span style="color:var(--gold)"></p>
+      <div class="fg" style="margin-bottom:8px">
+        <label style="font-size:.77rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:5px">كود التلميذ (ID)</label>
+        <div style="display:flex;gap:7px;align-items:stretch">
+          <input id="modal-parent-id" type="number" min="1" placeholder="1001 · 1002 · 1003"
+            style="flex:1;font-size:1.3rem;font-weight:900;letter-spacing:4px;text-align:center;padding:10px;background:var(--bg2);border:2px solid var(--bdr2);border-radius:var(--r2);color:var(--txt);font-family:'Cairo',sans-serif;outline:none"
+            oninput="previewModalParentId(this.value)">
+          <button onclick="clearModalParentId()" style="background:transparent;border:1.5px solid rgba(251,140,0,.4);color:var(--amber);border-radius:var(--r2);padding:8px 12px;font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:800;cursor:pointer;white-space:nowrap">🗑️</button>
+        </div>
+      </div>
+      <div id="modal-parent-preview" style="display:none;border-radius:9px;padding:9px 13px;margin-bottom:10px;font-size:.85rem;font-weight:700;transition:all .2s">
+        <span id="modal-parent-preview-txt">—</span>
+      </div>
+    </div>
+    <!-- QR Pane -->
+    <div id="modal-parent-qr-pane" style="display:none">
+      <div class="act-step" style="margin-bottom:10px">
+        <div class="act-step-ico">📱</div>
+        <div class="act-step-txt">امسح رمز QR أو أدخله يدوياً مع كود التلميذ.</div>
+      </div>
+      <div class="fg">
+        <label style="font-size:.77rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:4px">رمز QR</label>
+        <input id="modal-parent-qr-val" placeholder="AMANE-... أو QR-..." style="background:var(--bg2);border:1.5px solid var(--bdr2);">
+      </div>
+      <div class="fg">
+        <label style="font-size:.77rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:4px">كود التلميذ (ID)</label>
+        <input id="modal-parent-qr-id" type="number" min="1" placeholder="1001 · 1002 · 1003"
+          style="font-size:1.1rem;font-weight:900;text-align:center;background:var(--bg2);border:1.5px solid var(--bdr2);"
+          oninput="previewModalParentQRId(this.value)">
+      </div>
+      <div id="modal-parent-qr-preview" style="display:none;border-radius:9px;padding:9px 13px;margin-bottom:8px;font-size:.85rem;font-weight:700;transition:all .2s">
+        <span id="modal-parent-qr-preview-txt">—</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="sr-btn sr-cancel" style="flex:1;padding:10px" onclick="closeParentPicker()">إلغاء</button>
+      <button class="sr-btn sr-parent" style="flex:2;padding:10px" onclick="confirmParentCodeModal()">✅ دخول</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة معلومات ولي التلميذ (تظهر عند الضغط على غائب/متأخر) -->
+<div id="modal-wali-info">
+  <div class="wali-box">
+    <div class="wali-header">
+      <div class="wali-avatar" id="wi-avatar">❌</div>
+      <div style="flex:1">
+        <div class="wali-stname" id="wi-stname">—</div>
+        <div class="wali-grp" id="wi-grp">—</div>
+        <div id="wi-counts" style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap"></div>
+      </div>
+    </div>
+    <div class="wali-rows">
+      <div class="wali-row">
+        <div class="wali-row-ico">📱</div>
+        <div style="flex:1">
+          <div class="wali-row-lbl">هاتف الولي</div>
+          <div class="wali-row-val" id="wi-ph">—</div>
+        </div>
+        <div id="wi-call-btn"></div>
+      </div>
+      <div class="wali-row">
+        <div class="wali-row-ico">📧</div>
+        <div>
+          <div class="wali-row-lbl">البريد الإلكتروني</div>
+          <div class="wali-row-val" id="wi-em">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="wali-hist">
+      <div class="wali-hist-title">📋 آخر السجلات لهذا التلميذ</div>
+      <div id="wi-hist"></div>
+    </div>
+    <button class="btn b-ghost b-full" style="margin-top:14px" onclick="closeWaliInfo()">إغلاق</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     FIRST-TIME PASSWORD SCREEN
+══════════════════════════════════════════════ -->
+<div id="first-login-screen">
+  <div class="act-card">
+    <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:10px">
+      <svg viewBox="0 0 120 120" width="72" height="72" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="flShield" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#1565c0"/>
+            <stop offset="50%" style="stop-color:#2196f3"/>
+            <stop offset="100%" style="stop-color:#ffc107"/>
+          </linearGradient>
+        </defs>
+        <path d="M60 6 L106 26 L106 64 Q106 92 60 114 Q14 92 14 64 L14 26 Z" fill="url(#flShield)"/>
+        <path d="M60 6 L106 26 L106 64 Q106 92 60 114 Q14 92 14 64 L14 26 Z" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+        <text x="60" y="78" text-anchor="middle" font-size="38" fill="white" opacity="0.95">🔐</text>
+      </svg>
+      <div style="margin-top:6px;font-size:1.5rem;font-weight:900;letter-spacing:4px;background:linear-gradient(135deg,#42a5f5,#ffc107);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">أمان</div>
+      <div style="font-size:.68rem;font-weight:800;letter-spacing:7px;color:#64b5f6;text-transform:uppercase;margin-top:2px;opacity:.85">أمان | Aman</div>
+    </div>
+    <div class="act-title">تعيين كلمة المرور</div>
+    <div class="act-sub">هذا أول دخول لك — عيّن كلمة مرور خاصة لحماية حسابك.</div>
+    <div id="fl-user-info" style="background:var(--teal-l);border:1px solid rgba(0,137,123,.3);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:.88rem;font-weight:700;color:var(--teal)">—</div>
+    <div class="fg">
+      <label>كلمة المرور الجديدة</label>
+      <div style="display:flex;gap:7px;align-items:stretch">
+        <input id="fl-pass1" type="password" placeholder="أدخل كلمة المرور..." autocomplete="new-password" style="flex:1">
+        <button onclick="document.getElementById('fl-pass1').value=''" style="background:transparent;border:1.5px solid rgba(229,57,53,.4);color:var(--red);border-radius:var(--r2);padding:8px 12px;font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:800;cursor:pointer;white-space:nowrap">🗑️</button>
+      </div>
+    </div>
+    <div class="fg">
+      <label>تأكيد كلمة المرور</label>
+      <div style="display:flex;gap:7px;align-items:stretch">
+        <input id="fl-pass2" type="password" placeholder="أعد إدخال كلمة المرور..." autocomplete="new-password" style="flex:1">
+        <button onclick="document.getElementById('fl-pass2').value=''" style="background:transparent;border:1.5px solid rgba(229,57,53,.4);color:var(--red);border-radius:var(--r2);padding:8px 12px;font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:800;cursor:pointer;white-space:nowrap">🗑️</button>
+      </div>
+    </div>
+    <div id="fl-err" style="display:none;color:var(--red);font-size:.78rem;margin-bottom:8px;text-align:right"></div>
+    <button class="btn b-sky b-full" style="font-size:.92rem;padding:12px" onclick="saveFirstPassword()">✅ حفظ وإكمال الدخول</button>
+    <div style="margin-top:10px;font-size:.72rem;color:var(--txt3)">💡 ستُستخدم هذه الكلمة في كل مرة تفتح فيها التطبيق</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     ONE-TIME ACTIVATION SCREEN (HYBRID LOGIN)
+══════════════════════════════════════════════ -->
+<div id="activation-screen">
+  <div class="act-card" id="act-card">
+
+    <!-- LOGO -->
+    <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:12px">
+      <svg viewBox="0 0 120 120" width="82" height="82" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#1565c0"/>
+            <stop offset="50%" style="stop-color:#2196f3"/>
+            <stop offset="100%" style="stop-color:#ffc107"/>
+          </linearGradient>
+          <filter id="shShadow"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1565c0" flood-opacity="0.5"/></filter>
+        </defs>
+        <path d="M60 6 L106 26 L106 64 Q106 92 60 114 Q14 92 14 64 L14 26 Z" fill="url(#shieldGrad)" filter="url(#shShadow)"/>
+        <rect x="43" y="58" width="34" height="28" rx="6" fill="white" opacity="0.95"/>
+        <path d="M50 58 L50 49 Q50 37 60 37 Q70 37 70 49 L70 58" fill="none" stroke="white" stroke-width="5.5" stroke-linecap="round" opacity="0.95"/>
+        <circle cx="60" cy="70" r="4.5" fill="#1565c0"/>
+        <rect x="57.5" y="70" width="5" height="8" rx="1.5" fill="#1565c0"/>
+      </svg>
+      <div style="margin-top:8px;font-size:1.7rem;font-weight:900;letter-spacing:4px;background:linear-gradient(135deg,#42a5f5,#ffc107);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">أمان</div>
+      <div style="font-size:.72rem;font-weight:800;letter-spacing:8px;color:#64b5f6;text-transform:uppercase;margin-top:2px">Aman</div>
+      <div style="font-size:.65rem;color:#546e7a;margin-top:3px">النظام الذكي للحضور والغياب</div>
+    </div>
+
+    <!-- STEP 0: اختيار الدور -->
+    <div id="act-role-step">
+      <div class="act-step">
+        <div class="act-step-ico">🎯</div>
+        <div class="act-step-txt"><b>اختر دورك</b> للدخول إلى النظام.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:14px">
+        <button class="btn b-sky b-full" style="font-size:.92rem;padding:12px" onclick="activateAs('admin')">🛡️ أنا مدير المؤسسة</button>
+        <button class="btn b-teal b-full" style="font-size:.92rem;padding:12px" onclick="activateAs('teacher')">👨‍🏫 أنا أستاذ</button>
+        <button class="btn b-amber b-full" style="font-size:.92rem;padding:12px" onclick="activateAs('parent')">👨‍👧 أنا ولي أمر</button>
+      </div>
+    </div>
+
+    <!-- STEP: المدير — إيميل / QR -->
+    <div id="act-admin-step" style="display:none">
+      <div class="act-divider"><span>🛡️ دخول مدير المؤسسة</span></div>
+      <div class="login-tabs" id="admin-login-tabs">
+        <button class="login-tab active" onclick="switchLoginTab('admin','email')">📧 بالإيميل</button>
+        <button class="login-tab" onclick="switchLoginTab('admin','qr')">📱 رمز QR</button>
+      </div>
+
+      <!-- Email Pane -->
+      <div class="login-pane active" id="admin-email-pane">
+        <div class="fg">
+          <label>البريد الإلكتروني</label>
+          <input id="act-a-email" type="email" placeholder="admin@school.dz"
+            oninput="document.getElementById('act-a-pass-wrap').style.display='none'">
+        </div>
+        <div id="act-a-pass-wrap" style="display:none">
+          <div class="fg">
+            <label>كلمة المرور</label>
+            <div style="display:flex;gap:7px">
+              <input id="act-a-pass" type="password" placeholder="كلمة المرور..." style="flex:1"
+                onkeydown="if(event.key==='Enter')activateAdmin()">
+              <button onclick="document.getElementById('act-a-pass').value=''"
+                style="background:transparent;border:1.5px solid rgba(229,57,53,.4);color:var(--red);border-radius:var(--r2);padding:8px 12px;font-family:'Cairo',sans-serif;font-size:.82rem;cursor:pointer">🗑️</button>
+            </div>
+          </div>
+        </div>
+        <div id="act-a-err" style="display:none;color:var(--red);font-size:.78rem;margin-bottom:8px;text-align:right"></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn b-ghost b-sm" onclick="backToRoles()">← رجوع</button>
+          <button class="btn b-sky b-full" onclick="activateAdmin()">🔓 دخول</button>
+        </div>
+      </div>
+
+      <!-- QR Pane -->
+      <div class="login-pane" id="admin-qr-pane">
+        <div class="act-step" style="margin-bottom:10px">
+          <div class="act-step-ico">📱</div>
+          <div class="act-step-txt">امسح رمز QR الخاص بك أو أدخله يدوياً.</div>
+        </div>
+        <div style="display:flex;justify-content:center;margin:10px 0">
+          <div id="admin-qr-scanner-mock" onclick="simulateAdminQR()"
+            style="width:160px;height:160px;background:var(--bg2);border:2px dashed var(--sky);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:8px;"
+            onmouseover="this.style.background='var(--sky-l)'" onmouseout="this.style.background='var(--bg2)'">
+            <span style="font-size:3rem">📱</span>
+            <span style="font-size:.75rem;color:var(--sky);font-weight:700">امسح رمز QR</span>
+          </div>
+          <div id="admin-qr-scanning" style="display:none;text-align:center;padding:20px">
+            <div style="font-size:1.4rem;animation:pulse 1s infinite">⏳</div>
+            <div style="font-size:.82rem;color:var(--sky);margin-top:5px">جاري المسح...</div>
+          </div>
+        </div>
+        <div class="fg">
+          <label>أو أدخل رمز QR يدوياً</label>
+          <input id="act-a-qr-code" placeholder="ADMIN-QR-...">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn b-ghost b-sm" onclick="backToRoles()">← رجوع</button>
+          <button class="btn b-sky b-full" onclick="activateAdminQR()">🔓 دخول بـ QR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP: الأستاذ — إيميل / QR -->
+    <div id="act-teacher-step" style="display:none">
+      <div class="act-divider"><span>👨‍🏫 دخول الأستاذ</span></div>
+      <div class="login-tabs" id="teacher-login-tabs">
+        <button class="login-tab active" onclick="switchLoginTab('teacher','email')">📧 بالإيميل</button>
+        <button class="login-tab" onclick="switchLoginTab('teacher','qr')">📱 رمز QR</button>
+      </div>
+
+      <!-- Email Pane -->
+      <div class="login-pane active" id="teacher-email-pane">
+        <div class="fg">
+          <label>اسمك — اختر أو اكتب يدوياً</label>
+          <div class="hybrid-name-wrap">
+            <input class="hybrid-name-input" id="act-t-name" placeholder="اكتب الاسم أو اختر..."
+              oninput="hybridFilter('act-t-name','act-t-dropdown','act-t-hidden')"
+              onfocus="hybridOpen('act-t-dropdown')"
+              onblur="hybridBlur('act-t-dropdown')"
+              autocomplete="off">
+            <input type="hidden" id="act-t-hidden" value="">
+            <div class="hybrid-dropdown" id="act-t-dropdown"></div>
+          </div>
+        </div>
+        <div class="fg">
+          <label>البريد الإلكتروني (اختياري)</label>
+          <input id="act-t-email" type="email" placeholder="teacher@school.dz">
+        </div>
+        <div class="fg">
+          <label>رمز التفعيل من المدير (أو أدخل إيميلك فقط)</label>
+          <input id="act-t-code" placeholder="AMANE-... أو ACT-...">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn b-ghost b-sm" onclick="backToRoles()">← رجوع</button>
+          <button class="btn b-teal b-full" onclick="activateTeacher()">🔓 دخول</button>
+        </div>
+      </div>
+
+      <!-- QR Pane -->
+      <div class="login-pane" id="teacher-qr-pane">
+        <div style="display:flex;justify-content:center;margin:10px 0">
+          <div id="teacher-qr-scanner-mock" onclick="simulateTeacherQR()"
+            style="width:150px;height:150px;background:var(--bg2);border:2px dashed var(--teal);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:7px;"
+            onmouseover="this.style.background='var(--teal-l)'" onmouseout="this.style.background='var(--bg2)'">
+            <span style="font-size:2.8rem">📱</span>
+            <span style="font-size:.73rem;color:var(--teal);font-weight:700">امسح رمز QR</span>
+          </div>
+        </div>
+        <div class="fg">
+          <label>اسمك</label>
+          <div class="hybrid-name-wrap">
+            <input class="hybrid-name-input" id="act-t-name-qr" placeholder="اكتب الاسم أو اختر..."
+              oninput="hybridFilter('act-t-name-qr','act-t-dropdown-qr','act-t-hidden-qr')"
+              onfocus="hybridOpen('act-t-dropdown-qr')"
+              onblur="hybridBlur('act-t-dropdown-qr')"
+              autocomplete="off">
+            <input type="hidden" id="act-t-hidden-qr" value="">
+            <div class="hybrid-dropdown" id="act-t-dropdown-qr"></div>
+          </div>
+        </div>
+        <div class="fg">
+          <label>رمز QR (من المدير)</label>
+          <input id="act-t-qr-code" placeholder="AMANE-... أو QR-...">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn b-ghost b-sm" onclick="backToRoles()">← رجوع</button>
+          <button class="btn b-teal b-full" onclick="activateTeacherQR()">🔓 دخول بـ QR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP: الولي — إيميل+كود / QR -->
+    <div id="act-parent-step" style="display:none">
+      <div class="act-divider"><span>👨‍👧 دخول ولي الأمر</span></div>
+      <div class="login-tabs" id="parent-login-tabs">
+        <button class="login-tab active" onclick="switchLoginTab('parent','email')">✉️ بالإيميل والكود</button>
+        <button class="login-tab" onclick="switchLoginTab('parent','qr')">📱 رمز QR</button>
+      </div>
+
+      <!-- Email + Code Pane -->
+      <div class="login-pane active" id="parent-email-pane">
+        <div class="fg">
+          <label>البريد الإلكتروني (اختياري)</label>
+          <input id="act-p-email" type="email" placeholder="parent@example.com">
+        </div>
+        <div class="fg">
+          <label>كود التلميذ <span style="color:var(--red)">*</span></label>
+          <div style="display:flex;gap:7px">
+            <input id="act-p-id" placeholder="1001" type="number" min="1"
+              style="font-size:1.3rem;font-weight:900;letter-spacing:3px;text-align:center;flex:1"
+              oninput="previewStudentById(this.value)"
+              onkeydown="if(event.key==='Enter')activateParentEmail()">
+            <button class="btn b-ghost b-sm" onclick="clearParentIdInput()"
+              style="color:var(--amber);border-color:rgba(251,140,0,.4);padding:8px 12px">🗑️</button>
+          </div>
+        </div>
+        <div id="act-p-preview" style="display:none;background:var(--teal-l);border:1px solid rgba(0,137,123,.3);border-radius:10px;padding:9px 13px;margin-top:5px;font-size:.85rem;color:var(--teal);font-weight:700">
+          ✅ <span id="act-p-preview-name">—</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn b-ghost b-sm" onclick="backToRoles()">← رجوع</button>
+          <button class="btn b-amber b-full" onclick="activateParentEmail()">✅ دخول</button>
+        </div>
+      </div>
+
+      <!-- QR Pane -->
+      <div class="login-pane" id="parent-qr-pane">
+        <div style="display:flex;justify-content:center;margin:10px 0">
+          <div id="parent-qr-scanner-mock" onclick="simulateParentQR()"
+            style="width:140px;height:140px;background:var(--bg2);border:2px dashed var(--amber);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:7px;"
+            onmouseover="this.style.background='var(--amber-l)'" onmouseout="this.style.background='var(--bg2)'">
+            <span style="font-size:2.6rem">📱</span>
+            <span style="font-size:.72rem;color:var(--amber);font-weight:700">امسح رمز QR</span>
+          </div>
+        </div>
+        <div class="fg">
+          <label>رمز QR (من المدير)</label>
+          <input id="act-p-qr-code" placeholder="AMANE-PARENT-...">
+        </div>
+        <div class="fg">
+          <label>كود التلميذ <span style="color:var(--red)">*</span></label>
+          <div style="display:flex;gap:7px">
+            <input id="act-p-id-qr" placeholder="1001" type="number" min="1"
+              style="font-size:1.1rem;font-weight:900;text-align:center;flex:1"
+              oninput="previewStudentByIdQR(this.value)">
+            <button class="btn b-ghost b-sm" onclick="clearParentQRInput()"
+              style="color:var(--amber);border-color:rgba(251,140,0,.4);padding:8px 12px">🗑️</button>
+          </div>
+        </div>
+        <div id="act-p-preview-qr" style="display:none;background:var(--teal-l);border:1px solid rgba(0,137,123,.3);border-radius:10px;padding:9px 13px;margin-top:5px;font-size:.85rem;color:var(--teal);font-weight:700">
+          ✅ <span id="act-p-preview-name-qr">—</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn b-ghost b-sm" onclick="backToRoles()">← رجوع</button>
+          <button class="btn b-amber b-full" onclick="activateParentQR()">✅ دخول بـ QR</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════ -->
+
+
+<!-- ══════════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════ -->
+<div id="app-body">
+<header id="hdr" style="display:none">
+  <div class="hdr-top">
+    <div class="brand">
+      <div class="brand-ico" style="background:linear-gradient(135deg,#1565c0,#2196f3,#ffc107);padding:5px;overflow:hidden;box-shadow:0 4px 18px rgba(33,150,243,.45);display:flex;align-items:center;justify-content:center;">
+        <svg viewBox="0 0 120 120" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="hdrShield" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.95"/>
+              <stop offset="100%" style="stop-color:#e3f2fd;stop-opacity:0.85"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 6 L106 26 L106 64 Q106 92 60 114 Q14 92 14 64 L14 26 Z" fill="url(#hdrShield)"/>
+          <rect x="43" y="58" width="34" height="28" rx="6" fill="#1565c0" opacity="0.9"/>
+          <path d="M50 58 L50 49 Q50 37 60 37 Q70 37 70 49 L70 58" fill="none" stroke="#1565c0" stroke-width="5.5" stroke-linecap="round" opacity="0.9"/>
+          <circle cx="60" cy="70" r="4.5" fill="white"/>
+          <rect x="57.5" y="70" width="5" height="8" rx="1.5" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name" id="hdr-name" style="font-size:.92rem;font-weight:900;background:linear-gradient(135deg,#64b5f6,#ffc107);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">أمان | Aman</div>
+        <div class="brand-sub">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+      </div>
+    </div>
+    <div class="hdr-acts">
+      <div id="net-badge">🟢 متصل</div>
+      <button id="install-btn" onclick="installApp()">📲 تثبيت</button>
+    </div>
+  </div>
+  <div class="hdr-meta" id="hdr-meta"></div>
+</header>
+<nav id="nav" style="display:none"></nav>
+<div id="pg-body"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TOASTS
+══════════════════════════════════════════════ -->
+<div id="toasts"></div>
+
+<!-- ══════════════════════════════════════════════
+     GLOBAL MODALS
+══════════════════════════════════════════════ -->
+<div class="ov" id="modal-confirm" style="display:none">
+  <div class="modal">
+    <div class="mhd">📤 تأكيد إرسال سجل الحضور</div>
+    <div id="modal-body"></div>
+    <div class="macts">
+      <button class="btn b-ghost b-sm" onclick="closeM('modal-confirm')">إلغاء</button>
+      <button class="btn b-red b-sm" onclick="doSubmit()">✅ إرسال الآن</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="modal-phone" style="display:none;align-items:flex-end;padding-bottom:0">
+  <!-- إشعار هاتفي منبثق احترافي -->
+  <div id="modal-phone-inner" style="width:min(100vw,420px);background:#0d1b2a;border-radius:24px 24px 0 0;padding:0;overflow:hidden;border:1px solid rgba(33,150,243,.2);box-shadow:0 -8px 40px rgba(0,0,0,.7);animation:slideUp .35s cubic-bezier(.4,0,.2,1);">
+    <!-- شريط الجر -->
+    <div style="display:flex;justify-content:center;padding:10px 0 4px;cursor:pointer" onclick="closeM('modal-phone')">
+      <div style="width:38px;height:4px;background:rgba(255,255,255,.2);border-radius:4px"></div>
+    </div>
+    <!-- رأس الإشعار -->
+    <div style="padding:12px 20px 10px;border-bottom:1px solid rgba(255,255,255,.07)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#1565c0,#2196f3);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 12px rgba(33,150,243,.4)">
+          <svg viewBox="0 0 120 120" width="22" height="22" xmlns="http://www.w3.org/2000/svg">
+            <path d="M60 6 L106 26 L106 64 Q106 92 60 114 Q14 92 14 64 L14 26 Z" fill="white" opacity="0.95"/>
+            <rect x="43" y="58" width="34" height="28" rx="6" fill="#1565c0"/>
+            <path d="M50 58 L50 49 Q50 37 60 37 Q70 37 70 49 L70 58" fill="none" stroke="#1565c0" stroke-width="5.5" stroke-linecap="round"/>
+            <circle cx="60" cy="70" r="4.5" fill="white"/>
+            <rect x="57.5" y="70" width="5" height="8" rx="1.5" fill="white"/>
+          </svg>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:.63rem;color:#546e7a;margin-bottom:1px">🛡️ <span id="pp-app"></span></div>
+          <div style="font-size:.88rem;font-weight:900;color:#fff" id="pp-tit"></div>
+        </div>
+        <div style="font-size:.63rem;color:#37474f" id="pp-ts"></div>
+      </div>
+      <!-- نص الرسالة (SMS + Email) -->
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;margin-bottom:0">
+        <div style="font-size:.7rem;color:#78909c;margin-bottom:5px;display:flex;gap:5px;align-items:center">
+          <span>📱 SMS + 📧 Email</span>
+          <span style="background:rgba(33,150,243,.2);color:#64b5f6;padding:1px 6px;border-radius:8px;font-size:.62rem">نفس المحتوى</span>
+        </div>
+        <div style="font-size:.78rem;color:#cfd8dc;line-height:1.65;direction:rtl;text-align:right" id="pp-bdy"></div>
+      </div>
+    </div>
+
+    <!-- أزرار الإجراءات -->
+    <div id="pp-actions-main" style="padding:12px 20px;display:flex;gap:8px">
+      <button onclick="closeM('modal-phone')" style="flex:1;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.07);color:#90caf9;font-family:'Cairo',sans-serif;font-size:.83rem;font-weight:700;cursor:pointer;transition:all .18s">إغلاق</button>
+      <button onclick="showInlineJustForm()" id="pp-just-btn" style="flex:2;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#1565c0,#2196f3);color:#fff;font-family:'Cairo',sans-serif;font-size:.83rem;font-weight:800;cursor:pointer;box-shadow:0 3px 12px rgba(33,150,243,.4);transition:all .18s">📨 إرسال تبرير فوري</button>
+    </div>
+
+    <!-- نموذج التبرير المدمج (يظهر بعد الضغط) -->
+    <div id="pp-just-form" style="display:none;padding:0 20px 16px;animation:pgIn .25s">
+      <div style="background:linear-gradient(135deg,rgba(0,137,123,.12),rgba(0,137,123,.05));border:1px solid rgba(0,137,123,.3);border-radius:14px;padding:14px">
+        <div style="font-size:.8rem;font-weight:800;color:#4db6ac;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+          <span>📨</span> نموذج التبرير الفوري
+          <button onclick="hideInlineJustForm()" style="margin-right:auto;background:transparent;border:none;color:#78909c;font-size:.75rem;cursor:pointer">✕ إلغاء</button>
+        </div>
+        <div id="pp-student-hint" style="background:rgba(255,193,7,.1);border:1px solid rgba(255,193,7,.25);border-radius:8px;padding:7px 11px;margin-bottom:9px;font-size:.77rem;font-weight:700;color:#ffd54f"></div>
+        <div style="margin-bottom:8px">
+          <label style="display:block;font-size:.71rem;font-weight:700;color:#78909c;margin-bottom:4px">سبب التبرير</label>
+          <select id="pp-just-reason" style="width:100%;padding:8px 11px;background:#0a1929;border:1.5px solid rgba(0,137,123,.35);border-radius:9px;color:#cfd8dc;font-family:'Cairo',sans-serif;font-size:.82rem;outline:none">
+            <option value="">-- اختر سبباً --</option>
+            <option value="مرض — لديه شهادة طبية">🏥 مرض — لديه شهادة طبية</option>
+            <option value="ظرف عائلي طارئ">👨‍👩‍👦 ظرف عائلي طارئ</option>
+            <option value="موعد طبي">🩺 موعد طبي</option>
+            <option value="مشكل في المواصلات">🚌 مشكل في المواصلات</option>
+            <option value="سفر اضطراري">✈️ سفر اضطراري</option>
+          </select>
+        </div>
+        <div style="margin-bottom:8px">
+          <label style="display:block;font-size:.71rem;font-weight:700;color:#78909c;margin-bottom:4px">نص التبرير التفصيلي</label>
+          <textarea id="pp-just-text" placeholder="اكتب تفاصيل التبرير هنا..." style="width:100%;padding:9px 11px;background:#0a1929;border:1.5px solid rgba(0,137,123,.35);border-radius:9px;color:#cfd8dc;font-family:'Cairo',sans-serif;font-size:.82rem;outline:none;resize:vertical;min-height:70px;line-height:1.55"></textarea>
+        </div>
+        <div style="margin-bottom:10px">
+          <label style="display:block;font-size:.71rem;font-weight:700;color:#78909c;margin-bottom:4px">📎 وثيقة مرفقة (اختياري)</label>
+          <input id="pp-just-doc" placeholder="شهادة طبية / وثيقة إدارية..." style="width:100%;padding:8px 11px;background:#0a1929;border:1.5px solid rgba(0,137,123,.35);border-radius:9px;color:#cfd8dc;font-family:'Cairo',sans-serif;font-size:.82rem;outline:none">
+        </div>
+        <button onclick="submitInlineJust()" style="width:100%;padding:12px;border-radius:11px;border:none;background:linear-gradient(135deg,#00695c,#00897b);color:#fff;font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:800;cursor:pointer;box-shadow:0 3px 14px rgba(0,137,123,.4);letter-spacing:.5px">✅ إرسال التبرير للإدارة الآن</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+</style>
+
+<!-- ══════════════════════════════════════════════
+     PAGE TEMPLATES
+══════════════════════════════════════════════ -->
+<template id="tpl-admin">
+<div class="pg on" id="pg-admin">
+  <div class="stats">
+    <div class="stat"><div class="stn" id="st-t" style="color:var(--sky)">0</div><div class="stl">أستاذ</div></div>
+    <div class="stat"><div class="stn" id="st-s" style="color:var(--gold)">0</div><div class="stl">تلميذ</div></div>
+    <div class="stat"><div class="stn" id="st-a" style="color:var(--red)">0</div><div class="stl">غياب اليوم</div></div>
+    <div class="stat"><div class="stn" id="st-d" style="color:var(--amber)">0</div><div class="stl">تأخر اليوم</div></div>
+  </div>
+
+  <!-- بطاقة حالات الخطر -->
+  <div id="danger-counter-card" style="display:none">
+    <span style="font-size:1.8rem">🚨</span>
+    <div>
+      <div style="display:flex;align-items:baseline;gap:8px">
+        <div class="danger-counter-num" id="danger-count">0</div>
+        <div style="font-size:.85rem;font-weight:900;color:var(--red)">تلميذ في حالة خطر</div>
+      </div>
+      <div class="danger-counter-lbl">وصلت غياباتهم إلى 5 أو أكثر — يستوجب تدخل الإدارة فوراً</div>
+    </div>
+    <button class="btn b-red b-sm" style="margin-right:auto" onclick="goTab(document.querySelector('[data-pg=pg-reports]'))">📊 عرض التقرير</button>
+  </div>
+
+  <!-- ADMIN TEACHER FILTER -->
+  <div id="admin-teacher-filter">
+    <label>🔍 فلترة حسب الأستاذ:</label>
+    <select id="admin-filter-sel" onchange="applyAdminFilter(this.value)">
+      <option value="all">📋 الكل — جميع الأساتذة</option>
+    </select>
+    <div class="af-stats">
+      <span class="af-badge blue" id="af-rec-count">0 سجل</span>
+      <span class="af-badge red"  id="af-abs-count">0 غياب</span>
+      <span class="af-badge amber" id="af-trd-count">0 تأخر</span>
+    </div>
+    <button id="btn-clear-logs" onclick="clearAttendanceLogs()">🗑️ مسح السجلات</button>
+  </div>
+  <!-- IMPORT -->
+  <div class="card">
+    <div class="chd">📂 استيراد البيانات (Excel / CSV)</div>
+    <div class="g2">
+      <div>
+        <div style="font-size:.76rem;font-weight:700;color:var(--txt2);margin-bottom:6px">ملف الأساتذة</div>
+        <div class="fdrop" id="fdrop-t">
+          <input type="file" accept=".xlsx,.xls,.csv" onchange="importFile(event,'teachers')">
+          <span class="fdrop-ico">👨‍🏫</span><div class="fdrop-txt">Excel / CSV</div>
+          <div class="fdrop-sub">اسم_الأستاذ · المادة · الفوج · الهاتف</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:.76rem;font-weight:700;color:var(--txt2);margin-bottom:6px">ملف التلاميذ</div>
+        <div class="fdrop" id="fdrop-s">
+          <input type="file" accept=".xlsx,.xls,.csv" onchange="importFile(event,'students')">
+          <span class="fdrop-ico">🎓</span><div class="fdrop-txt">Excel / CSV</div>
+          <div class="fdrop-sub">اسم_التلميذ · الفوج · هاتف_الولي · الإيميل</div>
+        </div>
+      </div>
+    </div>
+    <div id="imp-prev"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      
+    </div>
+  </div>
+  <!-- QR -->
+  <div class="card">
+    <div class="chd">📱 توليد رمز التفعيل / QR اليومي</div>
+    <div class="g2">
+      <div class="fg"><label>الأستاذ</label><select id="qr-sel" onchange="qrChange()"><option value="">-- اختر --</option></select></div>
+      <div class="fg"><label>الفوج</label><input id="qr-grp" readonly placeholder="تلقائي"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn b-sky" onclick="genQR()">🔐 توليد رمز QR يومي</button>
+      <button class="btn b-green b-sm" onclick="genActivationCode()">🔑 رمز التفعيل الأولي</button>
+    </div>
+    <div id="qr-wrap">
+      <div id="qr-inner"><div id="qrcode"></div></div>
+      <div style="font-size:.79rem;color:var(--txt2);text-align:center">⏱️ صالح: <b id="qr-cd">05:00</b> &nbsp;·&nbsp; <span id="qr-for"></span></div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">
+        <button class="btn b-ghost b-sm" onclick="copyQR()">📋 نسخ الرمز</button>
+        <button class="btn b-red b-sm" onclick="cancelQR()">❌ إلغاء</button>
+      </div>
+    </div>
+    <div id="act-code-box" style="display:none;margin-top:12px">
+      <div style="background:var(--green-l);border:1px solid rgba(67,160,71,.3);border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:.76rem;color:var(--txt2);margin-bottom:6px">رمز التفعيل الأولي — <span id="act-code-name"></span></div>
+        <div id="act-code-val" style="font-size:1.1rem;font-weight:900;color:var(--green);letter-spacing:1px;word-break:break-all"></div>
+        <div style="font-size:.72rem;color:var(--txt3);margin-top:6px">سلّمه للأستاذ. يُستخدم مرة واحدة فقط.</div>
+        <button class="btn b-sm b-ghost" style="margin-top:8px" onclick="copyActCode()">📋 نسخ</button>
+      </div>
+    </div>
+  </div>
+  <!-- ADD TEACHER -->
+  <div class="card">
+    <div class="chd">➕ إضافة أستاذ يدوياً</div>
+    <div class="g2">
+      <div class="fg"><label>الاسم الكامل</label><input id="tn" placeholder="اسم الأستاذ"></div>
+      <div class="fg"><label>المادة</label><input id="tsub" placeholder="رياضيات..."></div>
+      <div class="fg"><label>الفوج / القسم</label><input id="tgrp" placeholder="1 ث – الفوج أ"></div>
+      <div class="fg"><label>هاتف</label><input id="tph" placeholder="05xxxxxxxx" type="tel"></div>
+    </div>
+    <button class="btn b-teal" onclick="addTeacher()">✅ إضافة</button>
+  </div>
+  <!-- TEACHERS LIST -->
+  <div class="card">
+    <div class="chd">📋 قائمة الأساتذة</div>
+    <div id="list-teachers"><div class="empty"><span>📭</span><span>لم يُضف أساتذة بعد</span></div></div>
+  </div>
+  <!-- ADD STUDENT -->
+  <!-- بطاقة أكواد الدخول للأولياء -->
+  <div class="card" id="student-codes-card">
+    <div class="chd">🔑 أكواد الدخول للأولياء</div>
+    <p style="font-size:.78rem;color:var(--txt2);margin-bottom:10px">سلّم كل ولي الكود الذكهبي المقابل لابنه — يستخدمه للدخول في واجهة الولي.</p>
+    <div id="codes-list-body"></div>
+    <button class="btn b-gold b-sm" onclick="printCodes()" style="margin-top:10px">🖨️ طباعة بطاقات الأكواد</button>
+  </div>
+
+<div class="card">
+    <div class="chd">➕ إضافة تلميذ يدوياً</div>
+    <div style="background:var(--gold-l);border:1px solid rgba(255,193,7,.3);border-radius:9px;padding:7px 13px;margin-bottom:10px;font-size:.8rem;color:var(--gold);font-weight:700" id="next-code-hint">
+      🔑 الكود التلقائي للتلميذ القادم: <span id="next-code-val">—</span>
+    </div>
+    <div class="g2">
+      <div class="fg"><label>اسم التلميذ</label><input id="sn" placeholder="الاسم الكامل"></div>
+      <div class="fg"><label>الفوج</label><input id="sgrp" placeholder="1 ث – الفوج أ"></div>
+      <div class="fg"><label>هاتف الولي</label><input id="sph" placeholder="05xxxxxxxx" type="tel"></div>
+      <div class="fg"><label>إيميل الولي</label><input id="sem" placeholder="wali@email.com" type="email"></div>
+    </div>
+    <button class="btn b-sky" onclick="addStudent()">✅ إضافة</button>
+  </div>
+  <!-- STUDENTS LIST -->
+  <div class="card">
+    <div class="chd">📋 قائمة التلاميذ</div>
+    <div id="list-students"><div class="empty"><span>📭</span><span>لم يُضف تلاميذ بعد</span></div></div>
+  </div>
+  <!-- ADMIN LOG -->
+  <div class="card">
+    <div class="chd">📝 سجل الغياب الكامل <span class="bk bk-red chd-r">يشمل اسم الأستاذ</span></div>
+    <div id="admin-log"><div class="empty"><span>📂</span><span>لا سجلات بعد</span></div></div>
+  </div>
+  <!-- JUSTIFICATIONS -->
+  <div class="card">
+    <div class="chd">📂 تبريرات الأولياء <span class="ndot show" id="jinbox-dot" style="position:static;display:none;width:8px;height:8px;border-radius:50%;background:var(--red);"></span></div>
+    <div id="jinbox"><div class="empty"><span>📬</span><span>لا تبريرات واردة</span></div></div>
+  </div>
+</div>
+</template>
+
+<template id="tpl-teacher">
+<div class="pg on" id="pg-teacher">
+  <div id="off-banner" style="display:none">⚠️ غير متصل — سيُحفظ السجل محلياً ويُزامن عند الاتصال.</div>
+
+  <!-- قائمة تبديل الأستاذ النشط -->
+  <div id="teacher-switcher-bar">
+    <label>👨‍🏫 الأستاذ النشط:</label>
+    <select id="teacher-switcher-sel" onchange="switchActiveTeacher(this.value)">
+      <option value="">-- اختر أستاذاً --</option>
+    </select>
+    <span class="tsw-badge" id="tsw-count"></span>
+  </div>
+
+  <!-- بطاقة الترحيب — تظهر دائماً -->
+  <div class="card card-sm" style="background:linear-gradient(135deg,var(--teal-l),transparent);border-color:rgba(0,137,123,.3);margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div>
+        <div style="font-weight:900;font-size:.97rem;color:var(--teal)">✅ مرحباً — <span id="tp-name"></span></div>
+        <div style="font-size:.75rem;color:var(--txt2);margin-top:2px">المادة: <b id="tp-sub"></b> · الفوج: <b id="tp-grp-label"></b> · <b id="tp-time"></b></div>
+      </div>
+      <button class="btn b-sky b-sm" onclick="startSession()" id="btn-start-session">🚀 بدء الجلسة</button>
+    </div>
+  </div>
+
+  <!-- لوحة الحضور — تظهر بعد بدء الجلسة -->
+  <div id="tpanel" style="display:none">
+    <div class="card">
+      <div class="stitle">🏫 اختر الفوج</div>
+      <div class="fg"><select id="tp-grp" onchange="onGrpSelect()"><option value="">-- اختر الفوج --</option></select></div>
+    </div>
+    <div class="card" id="checklist-card" style="display:none">
+      <div class="stitle">📋 قائمة التلاميذ — <span id="cl-grp-lbl" class="bk bk-sky"></span></div>
+      <div id="checklist"></div>
+      <!-- خانة تبرير الغياب / التأخر في الإشعار -->
+      <div class="just-box" style="background:linear-gradient(135deg,rgba(229,57,53,.07),rgba(251,140,0,.05));border:1px solid rgba(229,57,53,.25);margin-bottom:8px">
+        <div class="just-hd" style="color:var(--red)">📋 تبرير الغياب والتأخر في الإشعار (اختياري)</div>
+        <div style="font-size:.73rem;color:var(--txt3);margin-bottom:6px">سيُرسل هذا التبرير مع إشعار الغياب/التأخر مباشرةً لولي الأمر</div>
+        <div class="g2" style="gap:7px;margin-bottom:7px">
+          <div class="fg" style="margin:0">
+            <label style="font-size:.71rem">سبب الغياب (للإشعار)</label>
+            <select id="t-abs-reason" style="font-size:.8rem;padding:7px 10px">
+              <option value="">-- بدون سبب محدد --</option>
+              <option value="مرضي">🏥 غياب مرضي</option>
+              <option value="عائلي">👨‍👩‍👦 ظرف عائلي</option>
+              <option value="غير مبرر">⚠️ غير مبرر</option>
+              <option value="استدعاء إداري">📋 استدعاء إداري</option>
+            </select>
+          </div>
+          <div class="fg" style="margin:0">
+            <label style="font-size:.71rem">سبب التأخر (للإشعار)</label>
+            <select id="t-trd-reason" style="font-size:.8rem;padding:7px 10px">
+              <option value="">-- بدون سبب محدد --</option>
+              <option value="مرور">🚗 مشكل مرور</option>
+              <option value="بعد المسافة">📍 بعد المسافة</option>
+              <option value="تأخر المواصلات">🚌 تأخر المواصلات</option>
+              <option value="غير مبرر">⚠️ غير مبرر</option>
+            </select>
+          </div>
+        </div>
+        <textarea id="t-abs-note" placeholder="ملاحظة إضافية للولي في الإشعار (اختياري)..." style="min-height:48px;font-size:.82rem"></textarea>
+      </div>
+      <div class="just-box">
+        <div class="just-hd">🚪 تسجيل خروج اضطراري (اختياري)</div>
+        <textarea id="t-just" placeholder="اكتب سبب الخروج (مثلاً: توعك صحي، استدعاء من الإدارة...)"></textarea>
+      </div>
+      <div style="margin-top:13px;display:flex;gap:7px;flex-wrap:wrap">
+        <button class="btn b-red" onclick="openConfirm()">📤 إرسال السجل</button>
+        <button class="btn b-sm b-teal" onclick="markAll('present')">✅ الجميع حاضر</button>
+        <button class="btn b-sm b-ghost" onclick="markAll(null)">🔄 إعادة</button>
+        <button class="btn b-sm b-ghost" onclick="endSession()">⏹️ إنهاء</button>
+      </div>
+    </div>
+    <div class="card" id="oq-card" style="display:none">
+      <div class="chd">📡 سجلات في انتظار المزامنة</div>
+      <div id="oq-list"></div>
+    </div>
+  </div>
+</div>
+</template>
+
+<template id="tpl-parent">
+<div class="pg on" id="pg-parent">
+
+  <!-- بطاقة هوية الولي — تظهر دائماً -->
+  <div class="card card-sm" style="background:linear-gradient(135deg,rgba(251,140,0,.08),transparent);border-color:rgba(251,140,0,.3);margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div>
+        <div style="font-weight:900;font-size:.9rem;color:var(--amber)">👨‍👧 ولي أمر: <span id="parent-identity-name">—</span></div>
+        <div style="font-size:.73rem;color:var(--txt2);margin-top:2px" id="parent-identity-info">—</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn b-ghost b-sm" onclick="resetParentSession()" style="color:var(--amber);border-color:rgba(251,140,0,.4);font-weight:900">🔄 دخول جديد / مسح</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chd">🔔 إشعاراتك</div>
+    <div id="parent-notifs"><div class="empty"><span>🔕</span><span>لا إشعارات بعد</span></div></div>
+  </div>
+  <div class="parent-card" id="parent-just-section">
+    <div class="chd" style="border:none;margin-bottom:8px">📨 إرسال تبرير للإدارة</div>
+    <div id="just-student-hint" style="background:var(--amber-l);border:1px solid rgba(251,140,0,.3);border-radius:9px;padding:8px 12px;margin-bottom:10px;font-size:.82rem;font-weight:700;color:var(--amber);display:none">
+      👤 التبرير سيُرسل باسم: <span id="just-student-name-hint">—</span>
+    </div>
+    <div class="fg"><label>نص التبرير</label><textarea id="p-txt" placeholder="مثال: ابني مريض، لديه شهادة طبية..."></textarea></div>
+    <div class="fg"><label>📎 وثيقة مرفقة (اختياري)</label><input id="p-doc" placeholder="شهادة طبية / إدارية"></div>
+    <button class="btn b-sky b-full" onclick="sendJust()">📨 إرسال للإدارة الآن</button>
+  </div>
+  <div id="phone-section">
+    <div class="phone-lbl">📱 معاينة إشعارات الهاتف <span class="bk bk-teal" style="font-size:.64rem">لحظي</span></div>
+    <div class="phone-out">
+      <div class="phone-scr">
+        <div class="phone-bar"><span class="ptime" id="phone-time">9:41</span><span class="picons">📶 🔋</span></div>
+        <div class="phone-area" id="phone-area">
+          <div class="phone-empty"><span style="font-size:1.8rem">🔕</span><span>ستظهر الإشعارات هنا فور إرسال الأستاذ للسجل</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</template>
+
+<template id="tpl-notifs">
+<div class="pg on" id="pg-notifs">
+  <div class="card">
+    <div class="chd">🔔 مركز الإشعارات</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn b-sm b-ghost" onclick="fN('all')">الكل</button>
+      <button class="btn b-sm b-red" onclick="fN('absent')">غائب</button>
+      <button class="btn b-sm b-amber" onclick="fN('tardy')">متأخر</button>
+      <button class="btn b-sm b-teal" onclick="fN('just')">مبرر</button>
+      <button class="btn b-sm b-ghost" onclick="fN('pend')">انتظار</button>
+    </div>
+    <div id="notifs-list"><div class="empty"><span>🔕</span><span>لا إشعارات</span></div></div>
+  </div>
+</div>
+</template>
+
+<template id="tpl-reports">
+<div class="pg on" id="pg-reports">
+  <div class="card">
+    <div class="chd">📊 تقرير الغياب والتأخر — نظام الإنذار المبكر</div>
+    <!-- فلاتر -->
+    <div class="report-filters">
+      <select id="rpt-teacher" onchange="renderReport()">
+        <option value="">كل الأساتذة</option>
+      </select>
+      <select id="rpt-grp" onchange="renderReport()">
+        <option value="">كل الأفواج</option>
+      </select>
+      <input id="rpt-search" placeholder="🔍 بحث باسم التلميذ..." oninput="renderReport()">
+    </div>
+    <div id="report-body"><div class="empty"><span>📊</span><span>لا بيانات بعد</span></div></div>
+  </div>
+  <div class="card">
+    <div class="chd">📤 تصدير التقرير</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <button class="btn b-sky" onclick="exportCSV()">📥 تصدير CSV/Excel</button>
+      <button class="btn b-teal" onclick="exportJSON()">💾 نسخة احتياطية JSON</button>
+      <button class="btn b-gold" onclick="printReport()">🖨️ طباعة / PDF</button>
+    </div>
+    <div style="font-size:.72rem;color:var(--txt3);margin-top:8px">
+      💡 لتصدير PDF: افتح الطباعة ← اختر "حفظ كـ PDF" كطابعة وجهة.
+    </div>
+  </div>
+</div>
+</template>
+
+<template id="tpl-cfg">
+<div class="pg on" id="pg-cfg">
+  <div class="card">
+    <div class="chd">🏫 هوية المؤسسة</div>
+    <div class="g2">
+      <div class="fg"><label>الولاية</label><input id="cfg-w" placeholder="قسنطينة"></div>
+      <div class="fg"><label>الطور</label>
+        <select id="cfg-l"><option value="">--</option><option>ابتدائية</option><option>متوسطة</option><option>ثانوية</option></select>
+      </div>
+      <div class="fg"><label>اسم المؤسسة</label><input id="cfg-s" placeholder="ثانوية الأمير عبد القادر"></div>
+      <div class="fg"><label>اسم المدير</label><input id="cfg-d" placeholder="اسم المدير"></div>
+    </div>
+    <button class="btn b-sky b-full" onclick="saveCfg()">💾 حفظ</button>
+  </div>
+  <div class="card">
+    <div class="chd">📡 الحالة التقنية</div>
+    <div id="sw-status" style="font-size:.82rem;color:var(--txt2)">جاري الفحص...</div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn b-teal b-sm" onclick="askPush()">🔔 طلب إذن الإشعارات</button>
+      <button class="btn b-red b-sm" onclick="nukeAll()">🗑️ إعادة ضبط كامل</button>
+    </div>
+  </div>
+</div>
+</template>
+
+<!-- ════════════════════════════════════════════
+     MAIN SCRIPT
+════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ── PWA MANIFEST ─────────────────────────── */
+(()=>{
+  const m={name:'تطبيق أمان v14',short_name:'أمان v14',start_url:'.',display:'standalone',
+    background_color:'#0b1623',theme_color:'#0b1623',lang:'ar',dir:'rtl',
+    icons:[{src:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🛡️</text></svg>',sizes:'any',type:'image/svg+xml'}]};
+  document.getElementById('pwa-manifest').href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/json'}));
+})();
+
+/* ── SERVICE WORKER ────────────────────────── */
+const SW=`
+self.addEventListener('install',e=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
+self.addEventListener('push',e=>{
+  const d=e.data?e.data.json():{};
+  e.waitUntil(self.registration.showNotification(d.title||'أمان',{body:d.body||'',dir:'rtl',lang:'ar',vibrate:[200,100,200]}));
+});`;
+if('serviceWorker' in navigator){
+  const b=new Blob([SW],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(b))
+    .then(()=>setEl('sw-status','<span class="bk bk-teal">✅ Service Worker مفعّل</span>'))
+    .catch(()=>setEl('sw-status','<span class="bk bk-red">⚠️ SW غير مدعوم</span>'));
+}
+
+/* ── PWA INSTALL ───────────────────────────── */
+let _dp=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_dp=e;const b=document.getElementById('install-btn');if(b)b.classList.add('show');});
+window.addEventListener('appinstalled',()=>{const b=document.getElementById('install-btn');if(b)b.classList.remove('show');toast('🎉 تم التثبيت!','ok');});
+function installApp(){if(_dp){_dp.prompt();_dp.userChoice.then(r=>{if(r.outcome==='accepted')toast('✅ تم القبول','ok');_dp=null;});}else toast('💡 قائمة المتصفح ← إضافة إلى الشاشة الرئيسية','wrn');}
+
+/* ── ONLINE/OFFLINE ────────────────────────── */
+function updateNet(){
+  const b=document.getElementById('net-badge');const ob=document.getElementById('off-banner');
+  if(!b)return;
+  if(navigator.onLine){b.textContent='🟢 متصل';b.classList.remove('off');if(ob)ob.classList.remove('show');syncQueue();}
+  else{b.textContent='🔴 غير متصل';b.classList.add('off');if(ob)ob.classList.add('show');}
+}
+window.addEventListener('online',updateNet);window.addEventListener('offline',updateNet);
+
+/* ── CLOCK ─────────────────────────────────── */
+function tickClock(){const el=document.getElementById('phone-time');if(el)el.textContent=new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});}
+setInterval(tickClock,30000);
+
+/* ── UTILS ─────────────────────────────────── */
+const nowT=()=>new Date().toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'});
+const nowD=()=>new Date().toLocaleDateString('ar-DZ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+const uid=()=>Date.now()+Math.floor(Math.random()*99999);
+/* كود تلميذ رباعي تسلسلي — يبدأ من 1001 ويزيد دائماً */
+function nextStudentCode(){
+  if(!DB.students.length) return 1001;
+  const max=Math.max(...DB.students.map(s=>Number(s.id)||0));
+  // إذا أكبر كود موجود أقل من 1001، ابدأ من 1001
+  return Math.max(max+1, 1001);
+}
+function esc(s){const d=document.createElement('div');d.textContent=String(s||'');return d.innerHTML;}
+function setEl(id,html){const e=document.getElementById(id);if(e)e.innerHTML=html;}
+function val(id){const e=document.getElementById(id);return e?(e.value||'').trim():'';}
+function clrVal(...ids){ids.forEach(id=>{const e=document.getElementById(id);if(e)e.value='';})}
+function toast(msg,type='',dur=3200){
+  const el=document.createElement('div');
+  el.className='toast'+(type?' '+type:'');el.textContent=msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>el.remove(),dur+400);
+}
+function openM(id){document.getElementById(id).style.display='flex';}
+function closeM(id){document.getElementById(id).style.display='none';}
+function getInst(){const s=DB.cfg;return[s.level,s.school].filter(Boolean).join(' — ')||'تطبيق أمان';}
+function updateHeader(){
+  const s=DB.cfg;
+  const instName=[s.level,s.school].filter(Boolean).join(' — ')||'أمان | Aman';
+  const meta=s.wilaya?`ولاية ${s.wilaya} — الجمهورية الجزائرية الديمقراطية الشعبية`:'الجمهورية الجزائرية الديمقراطية الشعبية';
+  setEl('hdr-name',instName);setEl('hdr-meta',meta);document.title=instName;
+  // تحديث اسم المستخدم في الهيدر بناء على الإيميل
+  const role=DB.currentRole||DB.device?.role;
+  let userName='';
+  if(role==='admin'){
+    userName=s.director||(DB.device?.email?nameFromEmail(DB.device.email):'المدير');
+  } else if(role==='teacher'){
+    const t=DB.teachers.find(x=>x.id===DB.device?.teacherId);
+    userName=t?t.name:(DB.device?.email?nameFromEmail(DB.device.email):'');
+  } else if(role==='parent'){
+    const st=DB.students.find(x=>Number(x.id)===Number(DB.device?.parentStudentId));
+    userName=st?`ولي ${st.name}`:'';
+  }
+  if(userName){
+    const metaEl=document.getElementById('hdr-meta');
+    if(metaEl) metaEl.innerHTML=`<span style="color:var(--gold);font-weight:700">${userName}</span> &nbsp;·&nbsp; ${meta}`;
+  }
+}
+
+/* ── DATABASE ───────────────────────────────── */
+const LS='amane';
+let DB={
+  teachers:[],students:[],records:[],
+  notifications:[],justifications:[],offlineQueue:[],
+  cfg:{wilaya:'',level:'',school:'',director:'',push:true,sms:true,email:true},
+  device:null,currentRole:null
+};
+/* فلتر المدير النشط — 'all' أو teacherId */
+let _adminFilter='all';
+
+function save(){
+  try{localStorage.setItem(LS,JSON.stringify(DB));}
+  catch(e){if(DB.records.length>500)DB.records=DB.records.slice(-200);localStorage.setItem(LS,JSON.stringify(DB));}
+}
+function load(){
+  try{const r=localStorage.getItem(LS);if(r){const p=JSON.parse(r);DB={...DB,...p};}}
+  catch(e){console.warn(e);}
+}
+
+/* ── تصحيح البيانات القديمة تلقائياً عند التحميل ── */
+/* تحويل أكواد التلاميذ الكبيرة العشوائية إلى أكواد رباعية تسلسلية */
+function migrateStudentIds(){
+  let changed=false;
+  // جمع كل التلاميذ الذين كودهم أكبر من 9999 (uid عشوائي)
+  const bigIds=DB.students.filter(s=>Number(s.id)>9999);
+  if(!bigIds.length)return;
+  // بناء خريطة: old_id → new_code
+  const idMap={};
+  // أعلى كود ثابت موجود (≤ 9999)
+  const fixedIds=DB.students.filter(s=>Number(s.id)<=9999).map(s=>Number(s.id));
+  let next=fixedIds.length?Math.max(...fixedIds)+1:1001;
+  bigIds.forEach(s=>{
+    idMap[s.id]=next;
+    s.id=next;
+    next++;
+    changed=true;
+  });
+  // تحديث studentId في الإشعارات والتبريرات
+  DB.notifications.forEach(n=>{if(n.studentId && idMap[n.studentId]){n.studentId=idMap[n.studentId];}});
+  DB.justifications.forEach(j=>{if(j.studentId && idMap[j.studentId]){j.studentId=idMap[j.studentId];}});
+  // تحديث device.parentStudentId
+  if(DB.device?.parentStudentId && idMap[DB.device.parentStudentId]){
+    DB.device.parentStudentId=idMap[DB.device.parentStudentId];
+  }
+  if(changed){save();console.log('[أمان] تم تحويل الأكواد العشوائية إلى أكواد رباعية');}
+}
+
+function migrateOldNotifs(){
+  let changed=false;
+  // تطبيع parentStudentId إلى Number
+  if(DB.device?.parentStudentId!=null){
+    const normalized=Number(DB.device.parentStudentId);
+    if(DB.device.parentStudentId!==normalized){DB.device.parentStudentId=normalized;changed=true;}
+  }
+  // إصلاح كل إشعار: ربط studentId بالاسم إذا كان null
+  DB.notifications.forEach(n=>{
+    if(n.studentId==null && n.studentName){
+      const st=DB.students.find(s=>s.name===n.studentName);
+      if(st){n.studentId=Number(st.id);changed=true;}
+    } else if(n.studentId!=null){
+      n.studentId=Number(n.studentId);changed=true;
+    }
+  });
+  DB.justifications.forEach(j=>{
+    if(j.studentId==null && j.studentName){
+      const st=DB.students.find(s=>s.name===j.studentName);
+      if(st){j.studentId=Number(st.id);changed=true;}
+    } else if(j.studentId!=null){
+      j.studentId=Number(j.studentId);changed=true;
+    }
+  });
+  if(changed)save();
+}
+
+/* ══════════════════════════════════════════════
+   SWITCH ROLE BAR — always visible
+══════════════════════════════════════════════ */
+function updateSwitchBar(){
+  const labels={admin:'🛡️ مدير',teacher:'👨‍🏫 أستاذ',parent:'👨‍👧 ولي أمر'};
+  const role=DB.currentRole||DB.device?.role||null;
+  const rl=document.getElementById('sb-role-label');
+  const ul=document.getElementById('sb-user-label');
+  if(rl)rl.textContent=role?labels[role]:'🛡️ أمان';
+  if(ul){
+    if(role==='teacher'){
+      const t=DB.teachers.find(x=>x.id===DB.device?.teacherId);
+      const tName=t?t.name:(DB.device?.email?nameFromEmail(DB.device.email):'');
+      ul.textContent=tName;
+    }
+    else if(role==='parent'){
+      const s=DB.students.find(x=>Number(x.id)===Number(DB.device?.parentStudentId));
+      ul.textContent=s?`ولي: ${s.name}`:'';
+    }
+    else if(role==='admin'){
+      const adminName=DB.cfg.director||(DB.device?.email?nameFromEmail(DB.device.email):'')||'المدير';
+      ul.textContent=adminName;
+    }
+    else ul.textContent='النظام الذكي للحضور والغياب';
+  }
+}
+
+function openSwitchModal(){
+  document.getElementById('modal-switch-role').classList.add('open');
+}
+function closeSwitchModal(){
+  document.getElementById('modal-switch-role').classList.remove('open');
+}
+
+function switchRoleTo(role){
+  closeSwitchModal();
+  // لأغراض العرض — دائماً عرض شاشة الدخول أولاً
+  if(role==='admin'){
+    // عرض شاشة دخول المدير (Email/QR)
+    document.getElementById('hdr').style.display='none';
+    document.getElementById('nav').style.display='none';
+    document.getElementById('pg-body').innerHTML='';
+    const actScreen=document.getElementById('activation-screen');
+    actScreen.style.display='flex';
+    // إظهار خطوة المدير مباشرة
+    document.getElementById('act-role-step').style.display='none';
+    const adminStep=document.getElementById('act-admin-step');
+    if(adminStep)adminStep.style.display='block';
+    const teacherStep=document.getElementById('act-teacher-step');if(teacherStep)teacherStep.style.display='none';
+    const parentStep=document.getElementById('act-parent-step');if(parentStep)parentStep.style.display='none';
+    // اختر تاب الإيميل تلقائياً
+    switchLoginTab('admin','email');
+    updateSwitchBar();
+    return;
+  }
+  if(role==='teacher'){
+    // عرض شاشة دخول الأستاذ
+    document.getElementById('hdr').style.display='none';
+    document.getElementById('nav').style.display='none';
+    document.getElementById('pg-body').innerHTML='';
+    const actScreen=document.getElementById('activation-screen');
+    actScreen.style.display='flex';
+    document.getElementById('act-role-step').style.display='none';
+    const adminStep=document.getElementById('act-admin-step');if(adminStep)adminStep.style.display='none';
+    const teacherStep=document.getElementById('act-teacher-step');if(teacherStep)teacherStep.style.display='block';
+    const parentStep=document.getElementById('act-parent-step');if(parentStep)parentStep.style.display='none';
+    switchLoginTab('teacher','email');
+    hybridOpen('act-t-dropdown');
+    hybridOpen('act-t-dropdown-qr');
+    updateSwitchBar();
+    return;
+  }
+  if(role==='parent'){
+    // الولي يدخل عبر act-parent-step
+    document.getElementById('hdr').style.display='none';
+    document.getElementById('nav').style.display='none';
+    document.getElementById('pg-body').innerHTML='';
+    const actScreen=document.getElementById('activation-screen');
+    actScreen.style.display='flex';
+    document.getElementById('act-role-step').style.display='none';
+    const adminStep=document.getElementById('act-admin-step');if(adminStep)adminStep.style.display='none';
+    const teacherStep=document.getElementById('act-teacher-step');if(teacherStep)teacherStep.style.display='none';
+    const parentStep=document.getElementById('act-parent-step');if(parentStep)parentStep.style.display='block';
+    switchLoginTab('parent','email');
+    updateSwitchBar();
+    return;
+  }
+}
+
+/* ══ نافذة دخول الولي بالكود (استبدال القائمة القديمة) ══ */
+function openParentCodeModal(){
+  closeSwitchModal();
+  const inp=document.getElementById('modal-parent-id');
+  const prev=document.getElementById('modal-parent-preview');
+  if(inp)inp.value='';
+  if(prev)prev.style.display='none';
+  document.getElementById('modal-parent-picker').style.display='flex';
+  if(inp)setTimeout(()=>inp.focus(),100);
+}
+
+/* للتوافق مع الاستدعاءات القديمة */
+function openParentPicker(){ openParentCodeModal(); }
+
+function previewModalParentId(idStr){
+  const sid=parseInt(idStr||'0');
+  const prev=document.getElementById('modal-parent-preview');
+  const txt=document.getElementById('modal-parent-preview-txt');
+  if(!prev||!txt)return;
+  if(!sid){prev.style.display='none';return;}
+  const st=DB.students.find(s=>Number(s.id)===sid)||null;
+  const demoSt=DEMO_IDS[sid]||null;
+  const found=st||demoSt;
+  if(found){
+    txt.innerHTML=`✅ <b>${esc(found.name)}</b> — <span style="opacity:.8">${esc(found.grp)}</span>`;
+    prev.style.display='block';
+    prev.style.background='var(--teal-l)';
+    prev.style.border='1px solid rgba(0,137,123,.3)';
+    prev.style.color='var(--teal)';
+  } else {
+    txt.textContent='❌ كود غير موجود — تحقق من الرقم';
+    prev.style.display='block';
+    prev.style.background='var(--red-l)';
+    prev.style.border='1px solid rgba(229,57,53,.3)';
+    prev.style.color='var(--red)';
+  }
+}
+
+function clearModalParentId(){
+  const inp=document.getElementById('modal-parent-id');
+  const prev=document.getElementById('modal-parent-preview');
+  if(inp){inp.value='';inp.focus();}
+  if(prev)prev.style.display='none';
+}
+
+function closeParentPicker(){
+  document.getElementById('modal-parent-picker').style.display='none';
+}
+
+function confirmParentCodeModal(){
+  // تحديد الـ tab النشط
+  const activeCodePane = document.getElementById('modal-parent-code-pane');
+  const isQRTab = activeCodePane && activeCodePane.style.display === 'none';
+  let idStr, qrCode='';
+  if(isQRTab){
+    idStr=(document.getElementById('modal-parent-qr-id')||{}).value?.trim()||'';
+    qrCode=(document.getElementById('modal-parent-qr-val')||{}).value?.trim()||'';
+    if(!qrCode){toast('⚠️ أدخل رمز QR','wrn');return;}
+  } else {
+    idStr=(document.getElementById('modal-parent-id')||{}).value?.trim()||'';
+  }
+  const sid=parseInt(idStr||'0');
+  if(!sid){toast('⚠️ أدخل كود التلميذ (مثال: 1001)','wrn');return;}
+  let st=DB.students.find(s=>Number(s.id)===sid);
+  if(!st && DEMO_IDS[sid]){
+    const d=DEMO_IDS[sid];
+    st={id:sid,name:d.name,grp:d.grp,ph:'',em:''};
+    DB.students.push(st);save();
+  }
+  if(!st){toast('⚠️ الكود غير موجود — راجع المدير','err');return;}
+  closeParentPicker();
+  const deviceData={...(DB.device||{}),role:'parent',parentStudentId:Number(st.id),activatedAt:Date.now()};
+  if(DB.device?.password) deviceData.password=DB.device.password;
+  DB.device=deviceData;
+  DB.currentRole='parent';
+  save();
+  buildUI('parent');
+  updateSwitchBar();
+  toast(`✅ مرحباً — ولي ${st.name}`,'ok');
+}
+
+/* للتوافق مع الاستدعاءات القديمة */
+function confirmParentPicker(){ confirmParentCodeModal(); }
+
+function switchModalParentTab(tab){
+  const tabs = document.querySelectorAll('#modal-parent-tabs .login-tab');
+  tabs.forEach((t,i)=>{
+    const tabName = i===0 ? 'code' : 'qr';
+    t.classList.toggle('active', tabName===tab);
+  });
+  const codePane = document.getElementById('modal-parent-code-pane');
+  const qrPane   = document.getElementById('modal-parent-qr-pane');
+  if(codePane) codePane.style.display = tab==='code' ? 'block' : 'none';
+  if(qrPane)   qrPane.style.display   = tab==='qr'   ? 'block' : 'none';
+}
+
+function previewModalParentQRId(idStr){
+  const sid=parseInt(idStr||'0');
+  const prev=document.getElementById('modal-parent-qr-preview');
+  const txt=document.getElementById('modal-parent-qr-preview-txt');
+  if(!prev||!txt)return;
+  if(!sid){prev.style.display='none';return;}
+  const st=DB.students.find(s=>Number(s.id)===sid)||null;
+  const demoSt=DEMO_IDS[sid]||null;
+  const found=st||demoSt;
+  if(found){
+    txt.innerHTML=`✅ <b>${esc(found.name)}</b> — <span style="opacity:.8">${esc(found.grp)}</span>`;
+    prev.style.display='block';
+    prev.style.background='var(--teal-l)';
+    prev.style.border='1px solid rgba(0,137,123,.3)';
+    prev.style.color='var(--teal)';
+  } else {
+    txt.textContent='❌ كود غير موجود';
+    prev.style.display='block';
+    prev.style.background='var(--red-l)';
+    prev.style.border='1px solid rgba(229,57,53,.3)';
+    prev.style.color='var(--red)';
+  }
+}
+
+/* ══════════════════════════════════════════════
+   HYBRID NAME INPUT (dropdown + free text)
+══════════════════════════════════════════════ */
+let _hybridSources={
+  'act-t-dropdown':     ()=>DB.teachers.map(t=>({label:`${t.name} (${t.grp})`,value:t.id+'',text:t.name})),
+  'act-p-dropdown':     ()=>DB.students.map(s=>({label:`${s.name} — ${s.grp}`,value:s.id+'',text:s.name})),
+  'act-t-dropdown-qr':  ()=>DB.teachers.map(t=>({label:`${t.name} (${t.grp})`,value:t.id+'',text:t.name})),
+};
+
+/* ══ TAB SWITCHER لشاشة الدخول ══ */
+function switchLoginTab(role, pane){
+  const tabsId = role+'-login-tabs';
+  const tabs = document.querySelectorAll('#'+tabsId+' .login-tab');
+  tabs.forEach((t,i)=>{
+    const paneName = i===0 ? 'email' : 'qr';
+    t.classList.toggle('active', paneName===pane);
+    // لون مختلف لكل دور
+    if(paneName===pane){
+      if(role==='admin')   t.style.background='var(--sky)';
+      if(role==='teacher') t.style.background='var(--teal)';
+      if(role==='parent')  t.style.background='var(--amber)';
+    } else {
+      t.style.background='';
+    }
+  });
+  const emailPane = document.getElementById(role+'-email-pane');
+  const qrPane    = document.getElementById(role+'-qr-pane');
+  if(emailPane) emailPane.classList.toggle('active', pane==='email');
+  if(qrPane)    qrPane.classList.toggle('active',    pane==='qr');
+  if(pane==='qr' && role==='teacher') hybridOpen('act-t-dropdown-qr');
+}
+
+/* ══ استخراج الاسم من الإيميل ══ */
+function nameFromEmail(email){
+  if(!email) return '';
+  const local = email.split('@')[0] || '';
+  // تحويل ahmed.benali أو ahmed_benali إلى "ahmed benali"
+  return local.replace(/[._\-]/g,' ').replace(/\w/g,c=>c.toUpperCase());
+}
+
+/* ══ التحقق من صحة تنسيق الإيميل ══ */
+function isValidEmail(email){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+/* ══ دخول المدير بالإيميل ══ */
+function activateAdmin(){
+  const email=(document.getElementById('act-a-email')||{}).value?.trim()||'';
+  const errEl=document.getElementById('act-a-err');
+  const passWrap=document.getElementById('act-a-pass-wrap');
+  const passInp=document.getElementById('act-a-pass');
+  if(errEl){errEl.style.display='none';errEl.textContent='';errEl.style.color='var(--red)';}
+  if(!email){
+    if(errEl){errEl.textContent='⚠️ أدخل البريد الإلكتروني';errEl.style.display='block';}
+    return;
+  }
+  if(!isValidEmail(email)){
+    if(errEl){errEl.textContent='⚠️ تنسيق البريد الإلكتروني غير صحيح';errEl.style.display='block';}
+    return;
+  }
+  const displayName=DB.cfg.director||nameFromEmail(email);
+  const deviceData={role:'admin',email:email,displayName:displayName,activatedAt:Date.now()};
+
+  // حالة: جهاز محفوظ + نفس الدور + له كلمة مرور
+  if(!isFirstLogin('admin',null,null)){
+    // أظهر خانة كلمة المرور إذا مخفية
+    if(passWrap && passWrap.style.display==='none'){
+      passWrap.style.display='block';
+      if(errEl){errEl.textContent='🔒 أدخل كلمة مرورك للمتابعة';errEl.style.display='block';errEl.style.color='var(--sky)';}
+      if(passInp) setTimeout(()=>passInp.focus(),100);
+      return;
+    }
+    const pass=(passInp||{}).value||'';
+    if(!pass){
+      if(errEl){errEl.textContent='⚠️ أدخل كلمة المرور';errEl.style.display='block';}
+      return;
+    }
+    const hashed=btoa(unescape(encodeURIComponent(pass)));
+    if(hashed!==DB.device.password){
+      if(errEl){errEl.textContent='❌ كلمة المرور غير صحيحة';errEl.style.display='block';}
+      return;
+    }
+    // كلمة مرور صحيحة → دخول
+    deviceData.password=DB.device.password;
+    DB.device={...DB.device,...deviceData};
+    DB.currentRole='admin'; save();
+    document.getElementById('activation-screen').style.display='none';
+    toast(`✅ مرحباً ${displayName}`,'ok');
+    launchApp();
+  } else {
+    // أول دخول → اطلب تعيين كلمة مرور جديدة
+    showFirstLogin({device:deviceData, role:'admin', name:displayName, label:'🛡️ المدير — '+(DB.cfg.school||'المؤسسة')});
+  }
+}
+
+/* ══ دخول المدير بـ QR ══ */
+function activateAdminQR(){
+  const qrCode=(document.getElementById('act-a-qr-code')||{}).value?.trim()||'';
+  if(!qrCode){toast('⚠️ أدخل رمز QR','wrn');return;}
+  const deviceData={role:'admin',qrCode:qrCode,activatedAt:Date.now()};
+  const adminName=DB.cfg.director||'المدير';
+  if(isFirstLogin('admin',null,null)){
+    showFirstLogin({device:deviceData, role:'admin', name:adminName, label:'🛡️ المدير — '+(DB.cfg.school||'المؤسسة')});
+  } else {
+    deviceData.password = DB.device.password;
+    DB.device={...deviceData};DB.currentRole='admin';
+    save();document.getElementById('activation-screen').style.display='none';
+    toast(`✅ مرحباً ${adminName}`,'ok');launchApp();
+  }
+}
+let _adminQRSimulated=false;
+
+/* ══ محاكاة مسح QR — المدير ══ */
+function simulateAdminQR(){
+  const scanner=document.getElementById('admin-qr-scanner-mock');
+  const scanning=document.getElementById('admin-qr-scanning');
+  if(scanner)scanner.style.display='none';
+  if(scanning)scanning.style.display='block';
+  setTimeout(()=>{
+    if(scanning)scanning.style.display='none';
+    if(scanner)scanner.style.display='flex';
+    _adminQRSimulated=true;
+    const inp=document.getElementById('act-a-qr-code');
+    if(inp)inp.value='ADMIN-QR-DEMO-'+Date.now();
+    toast('✅ تم مسح QR — ينتقل للتفعيل...','ok');
+    setTimeout(()=>activateAdminQR(),700);
+  },1500);
+}
+
+/* ══ محاكاة مسح QR — الأستاذ ══ */
+function simulateTeacherQR(){
+  const scanner=document.getElementById('teacher-qr-scanner-mock');
+  if(scanner){scanner.innerHTML='<span style="font-size:2rem;animation:pulse 0.5s infinite">⏳</span><span style="font-size:.75rem;color:var(--teal)">جاري المسح...</span>';}
+  setTimeout(()=>{
+    // اختر أول أستاذ موجود أو استخدم اسم فارغ
+    const firstTeacher=DB.teachers[0];
+    const demoCode='AMANE-DEMO-'+Date.now();
+    const nameInp=document.getElementById('act-t-name-qr');
+    const qrInp=document.getElementById('act-t-qr-code');
+    if(nameInp&&firstTeacher)nameInp.value=firstTeacher.name;
+    else if(nameInp)nameInp.value='أستاذ';
+    if(qrInp)qrInp.value=demoCode;
+    if(firstTeacher){
+      const hiddenId=document.getElementById('act-t-hidden-qr');
+      if(hiddenId)hiddenId.value=firstTeacher.id;
+    }
+    if(scanner){scanner.innerHTML='<span style="font-size:2.5rem">✅</span><span style="font-size:.75rem;color:var(--teal)">تم المسح</span>';}
+    toast('✅ تم مسح QR — ينتقل للتفعيل...','ok');
+    setTimeout(()=>activateTeacherQR(),700);
+  },1500);
+}
+
+/* ══ محاكاة مسح QR — الولي ══ */
+function simulateParentQR(){
+  const scanner=document.getElementById('parent-qr-scanner-mock');
+  if(scanner){scanner.innerHTML='<span style="font-size:2rem;animation:pulse 0.5s infinite">⏳</span><span style="font-size:.73rem;color:var(--amber)">جاري المسح...</span>';}
+  setTimeout(()=>{
+    const demoCode='AMANE-PARENT-QR-'+Date.now();
+    const qrInp=document.getElementById('act-p-qr-code');
+    const idInp=document.getElementById('act-p-id-qr');
+    if(qrInp)qrInp.value=demoCode;
+    if(idInp){idInp.value='1001';previewStudentByIdQR('1001');}
+    if(scanner){scanner.innerHTML='<span style="font-size:2rem">✅</span><span style="font-size:.73rem;color:var(--amber)">تم المسح</span>';}
+    toast('✅ تم مسح QR — ينتقل للتفعيل...','ok');
+    setTimeout(()=>activateParentQR(),700);
+  },1500);
+}
+
+/* ══════════════════════════════════════════════
+   مسح رمز QR شاملة أمام المشرف
+══════════════════════════════════════════════ */
+
+/* ══ أول دخول — تعيين كلمة مرور ══ */
+let _pendingLoginData = null; // تخزين بيانات الدخول المعلّق حتى يعيّن كلمة المرور
+
+function showFirstLogin(userData){
+  _pendingLoginData = userData;
+  const infoEl = document.getElementById('fl-user-info');
+  if(infoEl) infoEl.textContent = userData.label || '—';
+  const s1 = document.getElementById('fl-pass1');
+  const s2 = document.getElementById('fl-pass2');
+  const err = document.getElementById('fl-err');
+  if(s1) s1.value='';
+  if(s2) s2.value='';
+  if(err){ err.style.display='none'; err.textContent=''; }
+  document.getElementById('activation-screen').style.display='none';
+  document.getElementById('first-login-screen').classList.add('open');
+}
+
+function saveFirstPassword(){
+  const p1 = (document.getElementById('fl-pass1')||{}).value || '';
+  const p2 = (document.getElementById('fl-pass2')||{}).value || '';
+  const err = document.getElementById('fl-err');
+  if(!p1 || p1.length < 4){
+    err.textContent='⚠️ كلمة المرور يجب أن تكون 4 أحرف على الأقل';
+    err.style.display='block'; return;
+  }
+  if(p1 !== p2){
+    err.textContent='⚠️ كلمتا المرور غير متطابقتين';
+    err.style.display='block'; return;
+  }
+  if(!_pendingLoginData){ toast('⚠️ خطأ في بيانات الدخول','err'); return; }
+  const hashed = btoa(unescape(encodeURIComponent(p1)));
+  _pendingLoginData.device.password = hashed;
+  DB.device = _pendingLoginData.device;
+  DB.currentRole = _pendingLoginData.role;
+  // تحديث اسم المدير في الإعدادات من الإيميل إذا لم يكن محدداً
+  if(_pendingLoginData.role==='admin' && !DB.cfg.director && _pendingLoginData.device.email){
+    DB.cfg.director = nameFromEmail(_pendingLoginData.device.email);
+  }
+  save();
+  document.getElementById('first-login-screen').classList.remove('open');
+  toast(`✅ مرحباً ${_pendingLoginData.name}`,'ok');
+  launchApp();
+}
+
+/* ══ دالة مشتركة: هل هذا أول دخول؟ ══ */
+/* يفحص الجهاز المحفوظ (DB.device) لا البيانات الجديدة */
+function isFirstLogin(role, matchKey, matchVal){
+  const d = DB.device;
+  if(!d) return true;                    // لا جهاز محفوظ → أول دخول
+  if(d.role !== role) return true;       // دور مختلف → أول دخول
+  if(matchKey && d[matchKey] !== matchVal) return true; // مستخدم مختلف
+  return !d.password;                    // نفس المستخدم → هل له كلمة مرور؟
+}
+
+/* ══ دخول الأستاذ بـ QR ══ */
+function activateTeacherQR(){
+  const nameInput = (document.getElementById('act-t-name-qr')||{}).value?.trim()||'';
+  const hiddenId  = (document.getElementById('act-t-hidden-qr')||{}).value?.trim()||'';
+  const qrCode    = (document.getElementById('act-t-qr-code')||{}).value?.trim()||'';
+  if(!nameInput){ toast('⚠️ اكتب اسمك أو اختره','wrn'); return; }
+  if(!qrCode){ toast('⚠️ أدخل رمز QR','wrn'); return; }
+  // التحقق: رمز QR صالح إذا بدأ بـ AMANE- أو QR- أو كان يطابق نمط معروفاً
+  if(!qrCode.startsWith('AMANE-') && !qrCode.startsWith('QR-') && !qrCode.startsWith('ACT-')){
+    toast('⚠️ رمز QR غير صالح — يبدأ بـ AMANE- أو QR-','err'); return;
+  }
+  let teacher = null;
+  if(hiddenId) teacher = DB.teachers.find(t=>t.id===parseInt(hiddenId));
+  if(!teacher) teacher = DB.teachers.find(t=>t.name===nameInput);
+  if(!teacher){
+    teacher = {id:uid(), name:nameInput, sub:'—', grp:'—', ph:''};
+    DB.teachers.push(teacher); save();
+  }
+  const deviceData = {role:'teacher', teacherId:teacher.id, activatedAt:Date.now()};
+  if(isFirstLogin('teacher','teacherId',teacher.id)){
+    showFirstLogin({device:deviceData, role:'teacher', name:teacher.name, label:`👨‍🏫 أستاذ: ${teacher.name}`});
+  } else {
+    deviceData.password = DB.device.password;
+    DB.device = deviceData; DB.currentRole='teacher'; save();
+    toast(`✅ مرحباً ${teacher.name}`,'ok');
+    launchApp();
+  }
+}
+
+/* ══ دخول الولي بالإيميل + كود ══ */
+function activateParentEmail(){
+  const idStr = (document.getElementById('act-p-id')||{}).value?.trim()||'';
+  const sid   = parseInt(idStr||'0');
+  const email = (document.getElementById('act-p-email')||{}).value?.trim()||'';
+  if(!sid){ toast('⚠️ أدخل كود التلميذ','wrn'); return; }
+  if(email && !isValidEmail(email)){ toast('⚠️ تنسيق البريد الإلكتروني غير صحيح','err'); return; }
+  let st = DB.students.find(s=>Number(s.id)===sid);
+  if(!st && DEMO_IDS[sid]){
+    const d=DEMO_IDS[sid];
+    st={id:sid,name:d.name,grp:d.grp,ph:'',em:email};
+    if(!DB.students.find(s=>Number(s.id)===sid)){ DB.students.push(st); save(); }
+  }
+  if(!st){ toast('⚠️ الكود غير موجود — راجع الإدارة','err'); return; }
+  if(email) st.em = email;
+  const deviceData = {role:'parent', parentStudentId:Number(st.id), email:email, activatedAt:Date.now()};
+  if(isFirstLogin('parent','parentStudentId',Number(st.id))){
+    showFirstLogin({device:deviceData, role:'parent', name:st.name, label:`👨‍👧 ولي: ${st.name} — ${st.grp}`});
+  } else {
+    deviceData.password = DB.device.password;
+    DB.device = {...deviceData};
+    DB.currentRole='parent'; save();
+    toast(`✅ مرحباً — ولي ${st.name}`,'ok');
+    launchApp();
+  }
+}
+
+/* ══ دخول الولي بـ QR ══ */
+function activateParentQR(){
+  const qrCode = (document.getElementById('act-p-qr-code')||{}).value?.trim()||'';
+  const idStr  = (document.getElementById('act-p-id-qr')||{}).value?.trim()||'';
+  const sid    = parseInt(idStr||'0');
+  if(!qrCode){ toast('⚠️ أدخل رمز QR','wrn'); return; }
+  if(!sid){ toast('⚠️ أدخل كود التلميذ','wrn'); return; }
+  if(!qrCode.startsWith('AMANE-') && !qrCode.startsWith('QR-') && !qrCode.startsWith('ACT-') && qrCode.length < 4){
+    toast('⚠️ رمز QR غير صالح','err'); return;
+  }
+  let st = DB.students.find(s=>Number(s.id)===sid);
+  if(!st && DEMO_IDS[sid]){
+    const d=DEMO_IDS[sid];
+    st={id:sid,name:d.name,grp:d.grp,ph:'',em:''};
+    if(!DB.students.find(s=>Number(s.id)===sid)){ DB.students.push(st); save(); }
+  }
+  if(!st){ toast('⚠️ الكود غير موجود — راجع المدير','err'); return; }
+  const deviceData = {role:'parent', parentStudentId:Number(st.id), activatedAt:Date.now()};
+  if(isFirstLogin('parent','parentStudentId',Number(st.id))){
+    showFirstLogin({device:deviceData, role:'parent', name:st.name, label:`👨‍👧 ولي: ${st.name} — ${st.grp}`});
+  } else {
+    deviceData.password = DB.device.password;
+    DB.device = {...deviceData};
+    DB.currentRole='parent'; save();
+    toast(`✅ دخول بـ QR — ولي ${st.name}`,'ok');
+    launchApp();
+  }
+}
+
+/* ══ preview للـ QR pane ══ */
+function previewStudentByIdQR(idStr){
+  const sid=parseInt(idStr||'0');
+  const prev=document.getElementById('act-p-preview-qr');
+  const prevName=document.getElementById('act-p-preview-name-qr');
+  if(!prev||!prevName)return;
+  if(!sid){prev.style.display='none';return;}
+  const st=DB.students.find(s=>Number(s.id)===sid)||null;
+  const demoSt=DEMO_IDS[sid]||null;
+  const found=st||demoSt;
+  if(found){
+    prevName.textContent=`${found.name} — ${found.grp}`;
+    prev.style.display='block';
+    prev.style.background='var(--teal-l)';
+    prev.style.borderColor='rgba(0,137,123,.3)';
+    prev.style.color='var(--teal)';
+  } else {
+    prevName.textContent='كود غير موجود — تحقق من الرقم';
+    prev.style.display='block';
+    prev.style.background='var(--red-l)';
+    prev.style.borderColor='rgba(229,57,53,.3)';
+    prev.style.color='var(--red)';
+  }
+}
+
+function clearParentQRInput(){
+  const inp=document.getElementById('act-p-id-qr');
+  const inp2=document.getElementById('act-p-qr-code');
+  if(inp){inp.value='';inp.focus();}
+  if(inp2) inp2.value='';
+  const prev=document.getElementById('act-p-preview-qr');
+  if(prev)prev.style.display='none';
+}
+
+function hybridOpen(dropId){
+  const src=_hybridSources[dropId];if(!src)return;
+  const items=src();const dd=document.getElementById(dropId);if(!dd)return;
+  if(!items.length){dd.innerHTML='<div class="hd-empty">لا بيانات — يمكن الكتابة يدوياً</div>';}
+  else{dd.innerHTML=items.map((it,i)=>`<div class="hd-item" data-value="${esc(it.value)}" data-text="${esc(it.text)}" onmousedown="hybridSelect(event,'${dropId}')">${esc(it.label)}</div>`).join('');}
+  dd.classList.add('open');
+}
+
+function hybridFilter(inputId,dropId,hiddenId){
+  const q=(document.getElementById(inputId)||{}).value?.trim().toLowerCase()||'';
+  const hidden=document.getElementById(hiddenId);if(hidden)hidden.value=''; // reset selection on type
+  const src=_hybridSources[dropId];if(!src)return;
+  const all=src();
+  const filtered=q?all.filter(it=>it.text.toLowerCase().includes(q)||it.label.toLowerCase().includes(q)):all;
+  const dd=document.getElementById(dropId);if(!dd)return;
+  if(!filtered.length){dd.innerHTML=`<div class="hd-empty">لا نتائج — سيُستخدم "${esc(q)}" كاسم يدوي</div>`;}
+  else{dd.innerHTML=filtered.map(it=>`<div class="hd-item" data-value="${esc(it.value)}" data-text="${esc(it.text)}" onmousedown="hybridSelect(event,'${dropId}')">${esc(it.label)}</div>`).join('');}
+  dd.classList.add('open');
+}
+
+function hybridSelect(event,dropId){
+  event.preventDefault();
+  const item=event.currentTarget;
+  const val=item.getAttribute('data-value');
+  const text=item.getAttribute('data-text');
+  const dd=document.getElementById(dropId);
+  // Find related input & hidden
+  const inputId=dropId.replace('-dropdown','-name');
+  const hiddenId=dropId.replace('-dropdown','-hidden');
+  const inp=document.getElementById(inputId);const hid=document.getElementById(hiddenId);
+  if(inp)inp.value=text;if(hid)hid.value=val;
+  if(dd)dd.classList.remove('open');
+}
+
+function hybridBlur(dropId){
+  setTimeout(()=>{const dd=document.getElementById(dropId);if(dd)dd.classList.remove('open');},200);
+}
+
+function populateHybridDropdowns(){
+  // Pre-fill dropdowns whenever teachers/students change
+  hybridOpen('act-t-dropdown');
+  hybridOpen('act-p-dropdown');
+}
+
+/* ══════════════════════════════════════════════
+   ACTIVATION
+══════════════════════════════════════════════ */
+function isActivated(){return !!DB.device;}
+
+function activateAs(role){
+  if(role==='admin'){
+    document.getElementById('act-role-step').style.display='none';
+    document.getElementById('act-admin-step').style.display='block';
+    return;
+  }
+  if(role==='teacher'){
+    document.getElementById('act-role-step').style.display='none';
+    document.getElementById('act-teacher-step').style.display='block';
+    hybridOpen('act-t-dropdown');
+    hybridOpen('act-t-dropdown-qr');
+    return;
+  }
+  if(role==='parent'){
+    document.getElementById('act-role-step').style.display='none';
+    document.getElementById('act-parent-step').style.display='block';
+    return;
+  }
+}
+
+function backToRoles(){
+  const adminStep=document.getElementById('act-admin-step');
+  const teacherStep=document.getElementById('act-teacher-step');
+  const parentStep=document.getElementById('act-parent-step');
+  if(adminStep)adminStep.style.display='none';
+  if(teacherStep)teacherStep.style.display='none';
+  if(parentStep)parentStep.style.display='none';
+  document.getElementById('act-role-step').style.display='block';
+}
+
+function activateTeacher(){
+  const nameInput=(document.getElementById('act-t-name')||{}).value?.trim()||'';
+  const emailInput=(document.getElementById('act-t-email')||{}).value?.trim()||'';
+  const hiddenId=(document.getElementById('act-t-hidden')||{}).value?.trim()||'';
+  const code=(document.getElementById('act-t-code')||{}).value?.trim()||'';
+  // الاسم إلزامي أو الإيميل
+  if(!nameInput && !emailInput){toast('⚠️ أدخل اسمك أو بريدك الإلكتروني','wrn');return;}
+  if(emailInput && !isValidEmail(emailInput)){toast('⚠️ تنسيق البريد الإلكتروني غير صحيح','err');return;}
+  // استخراج الاسم من الإيميل إذا لم يُدخل الاسم
+  const resolvedName = nameInput || nameFromEmail(emailInput);
+  let teacher=null;
+  if(hiddenId)teacher=DB.teachers.find(t=>t.id===parseInt(hiddenId));
+  if(!teacher)teacher=DB.teachers.find(t=>t.name===resolvedName);
+  if(!teacher){
+    // قبول أي إيميل صحيح أو رمز صحيح
+    if(emailInput && isValidEmail(emailInput)){
+      teacher={id:uid(),name:resolvedName,sub:'—',grp:'—',ph:'',email:emailInput};
+      DB.teachers.push(teacher);save();
+    } else if(code.startsWith('AMANE-')||code.startsWith('ACT-')){
+      teacher={id:uid(),name:resolvedName,sub:'—',grp:'—',ph:''};
+      DB.teachers.push(teacher);save();
+    } else {
+      toast('⚠️ أدخل بريدك الإلكتروني أو رمز التفعيل من المدير','err');return;
+    }
+  } else {
+    if(emailInput) teacher.email=emailInput;
+  }
+  const deviceData={role:'teacher',teacherId:teacher.id,email:emailInput,activatedAt:Date.now()};
+  if(isFirstLogin('teacher','teacherId',teacher.id)){
+    showFirstLogin({device:deviceData, role:'teacher', name:teacher.name, label:`👨‍🏫 أستاذ: ${teacher.name}`});
+  } else {
+    // نفس الجهاز → أدخل مباشرة
+    deviceData.password = DB.device.password;
+    DB.device=deviceData; DB.currentRole='teacher'; save();
+    toast(`✅ مرحباً ${teacher.name}`,'ok');
+    launchApp();
+  }
+}
+
+/* أكواد العرض الثابتة — fallback عندما تكون قاعدة البيانات فارغة */
+const DEMO_IDS={1001:{name:'إيمان سليماني',grp:'1 ث – الفوج ب'},1002:{name:'رضا بن محمد',grp:'2 ث – الفوج أ'},1003:{name:'زيد بوخالفة',grp:'2 ث – الفوج أ'}};
+
+function previewStudentById(idStr){
+  const sid=parseInt(idStr||'0');
+  const prev=document.getElementById('act-p-preview');
+  const prevName=document.getElementById('act-p-preview-name');
+  if(!prev||!prevName)return;
+  if(!sid){prev.style.display='none';return;}
+  // ابحث في DB أولاً ثم في الأكواد الثابتة
+  const st=DB.students.find(s=>Number(s.id)===sid)||null;
+  const demoSt=DEMO_IDS[sid]||null;
+  const found=st||demoSt;
+  if(found){
+    prevName.textContent=`${found.name} — ${found.grp}`;
+    prev.style.display='block';
+    prev.style.background='var(--teal-l)';
+    prev.style.borderColor='rgba(0,137,123,.3)';
+    prev.style.color='var(--teal)';
+  } else {
+    prevName.textContent='كود غير موجود — تحقق من الرقم';
+    prev.style.display='block';
+    prev.style.background='var(--red-l)';
+    prev.style.borderColor='rgba(229,57,53,.3)';
+    prev.style.color='var(--red)';
+  }
+}
+
+function activateParentById(){
+  // legacy — redirects to activateParentEmail
+  activateParentEmail();
+}
+
+/* مسح خانة الكود والعودة لحالة نظيفة */
+function clearParentIdInput(){
+  const inp=document.getElementById('act-p-id');
+  if(inp){inp.value='';inp.focus();}
+  const prev=document.getElementById('act-p-preview');
+  if(prev)prev.style.display='none';
+}
+
+/* الدالة القديمة تحوّل للجديدة للتوافق */
+function activateParent(){
+  const nameInput=(document.getElementById('act-p-name')||{}).value?.trim()||'';
+  const hiddenId=(document.getElementById('act-p-hidden')||{}).value?.trim()||'';
+  if(!nameInput){toast('⚠️ اكتب اسم التلميذ','wrn');return;}
+  let student=null;
+  if(hiddenId)student=DB.students.find(s=>Number(s.id)===parseInt(hiddenId));
+  if(!student)student=DB.students.find(s=>s.name===nameInput);
+  if(!student){student={id:nextStudentCode(),name:nameInput,grp:'—',ph:'',em:''};DB.students.push(student);save();}
+  DB.device={role:'parent',parentStudentId:Number(student.id),activatedAt:Date.now()};
+  DB.currentRole='parent';save();launchApp();
+  toast(`✅ تم ربط الجهاز بالتلميذ ${student.name}`,'ok');
+}
+
+/* مسح جلسة الولي والعودة لشاشة الإدخال */
+function resetParentSession(){
+  DB.device=null;
+  DB.currentRole=null;
+  save();
+  document.getElementById('hdr').style.display='none';
+  document.getElementById('nav').style.display='none';
+  document.getElementById('pg-body').innerHTML='';
+  const actScreen=document.getElementById('activation-screen');
+  actScreen.style.display='flex';
+  document.getElementById('act-role-step').style.display='none';
+  document.getElementById('act-teacher-step').style.display='none';
+  document.getElementById('act-parent-step').style.display='block';
+  // إعادة ضبط tabs الولي على Email
+  switchLoginTab('parent','email');
+  const inp=document.getElementById('act-p-id');
+  if(inp){inp.value='';inp.focus();}
+  const prev=document.getElementById('act-p-preview');
+  if(prev)prev.style.display='none';
+  updateSwitchBar();
+  toast('🔄 جاهز لإدخال كود جديد','ok');
+}
+
+/* ══════════════════════════════════════════════
+   LAUNCH & BUILD UI
+══════════════════════════════════════════════ */
+function launchApp(){
+  document.getElementById('activation-screen').style.display='none';
+  document.getElementById('hdr').style.display='block';
+  document.getElementById('nav').style.display='flex';
+  updateHeader();updateNet();tickClock();
+  const role=DB.currentRole||DB.device?.role||'admin';
+  buildUI(role);
+  updateSwitchBar();
+}
+
+function buildUI(role){
+  const nav=document.getElementById('nav');
+  const body=document.getElementById('pg-body');
+  nav.innerHTML='';body.innerHTML='';
+
+  const TABS={
+    admin:[
+      {pg:'pg-admin',   lbl:'🛡️ المدير',   tpl:'tpl-admin'},
+      {pg:'pg-notifs',  lbl:'🔔 الإشعارات', tpl:'tpl-notifs'},
+      {pg:'pg-reports', lbl:'📊 التقارير',  tpl:'tpl-reports'},
+      {pg:'pg-cfg',     lbl:'⚙️ الإعدادات', tpl:'tpl-cfg'},
+    ],
+    teacher:[
+      {pg:'pg-teacher', lbl:'👨‍🏫 الحضور',    tpl:'tpl-teacher'},
+      {pg:'pg-notifs',  lbl:'🔔 السجلات',   tpl:'tpl-notifs'},
+      {pg:'pg-cfg',     lbl:'⚙️ الإعدادات', tpl:'tpl-cfg'},
+    ],
+    parent:[
+      {pg:'pg-parent',  lbl:'📱 إشعاراتي',  tpl:'tpl-parent'},
+      {pg:'pg-notifs',  lbl:'🔔 الكل',       tpl:'tpl-notifs'},
+    ]
+  };
+
+  const tabs=TABS[role]||TABS.admin;
+  tabs.forEach((t,i)=>{
+    const btn=document.createElement('button');
+    btn.className='tab'+(i===0?' on':'');
+    btn.setAttribute('data-pg',t.pg);
+    btn.innerHTML=t.lbl+'<span class="ndot" id="dot-'+t.pg+'"></span>';
+    btn.onclick=function(){goTab(this);};
+    nav.appendChild(btn);
+    const tplEl=document.getElementById(t.tpl);
+    if(tplEl){
+      const clone=tplEl.content.cloneNode(true);
+      const pg=clone.querySelector('.pg');
+      if(pg)pg.classList.toggle('on',i===0);
+      body.appendChild(clone);
+    }
+  });
+
+  if(role==='admin')   initAdmin();
+  if(role==='teacher') initTeacher();
+  if(role==='parent')  initParent();
+}
+
+function goTab(tabEl){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  tabEl.classList.add('on');
+  const id=tabEl.getAttribute('data-pg');
+  const pg=document.getElementById(id);if(pg)pg.classList.add('on');
+  if(id==='pg-admin')   renderAdmin();
+  if(id==='pg-notifs')  renderNotifs('all');
+  if(id==='pg-reports') {populateReportFilters();renderReport();}
+  if(id==='pg-cfg')     loadCfgForm();
+  if(id==='pg-parent')  {renderParentIdentity();renderParentNotifs();tickClock();}
+  if(id==='pg-teacher') renderOQ();
+}
+
+/* ══════════════════════════════════════════════
+   ADMIN
+══════════════════════════════════════════════ */
+function initAdmin(){renderAdmin();setupDropZones();}
+
+/* ══ ADMIN TEACHER FILTER ══ */
+function populateAdminFilter(){
+  const sel=document.getElementById('admin-filter-sel');if(!sel)return;
+  sel.innerHTML='<option value="all">📋 الكل — جميع الأساتذة</option>'+
+    DB.teachers.map(t=>`<option value="${t.id}" ${String(t.id)===String(_adminFilter)?'selected':''}>${esc(t.name)} — ${esc(t.sub||'—')} (${esc(t.grp||'—')})</option>`).join('');
+}
+
+function applyAdminFilter(val){
+  _adminFilter=val==='all'?'all':parseInt(val);
+  renderAdminLog();
+  renderFilterStats();
+  // تحديث قائمة التلاميذ حسب الأستاذ المختار
+  renderStudentsFiltered();
+}
+
+function renderFilterStats(){
+  const recs=_adminFilter==='all'?DB.records:DB.records.filter(r=>r.teacherId===_adminFilter);
+  const abs=recs.reduce((a,r)=>a+r.absent.length,0);
+  const trd=recs.reduce((a,r)=>a+r.tardy.length,0);
+  setEl('af-rec-count',`${recs.length} سجل`);
+  setEl('af-abs-count',`${abs} غياب`);
+  setEl('af-trd-count',`${trd} تأخر`);
+}
+
+function renderAdmin(){
+  renderStats();
+  populateAdminFilter();
+  renderFilterStats();
+  renderTeachers();
+  renderStudentsFiltered();
+  renderCodesCard();
+  renderAdminLog();
+  renderJInbox();
+  populateQRSel();
+  buildTeacherSwitcher();
+  // تحديث عرض الكود القادم
+  const nv=document.getElementById('next-code-val');
+  if(nv)nv.textContent=nextStudentCode();
+}
+
+function renderStats(){
+  const today=new Date().toDateString();
+  const tr=DB.records.filter(r=>new Date(r.ts).toDateString()===today);
+  setEl('st-t',DB.teachers.length);setEl('st-s',DB.students.length);
+  setEl('st-a',tr.reduce((a,r)=>a+r.absent.length,0));
+  setEl('st-d',tr.reduce((a,r)=>a+r.tardy.length,0));
+  // تحديث عداد حالات الخطر
+  const cnt={};
+  DB.records.forEach(r=>r.absent.forEach(n=>{cnt[n]=cnt[n]||{a:0};cnt[n].a++;}));
+  updateDangerCounter(cnt);
+}
+
+/* عرض التلاميذ مفلترين حسب الأستاذ النشط */
+function renderStudentsFiltered(){
+  const el=document.getElementById('list-students');if(!el)return;
+  let students=DB.students;
+  if(_adminFilter!=='all'){
+    const t=DB.teachers.find(x=>x.id===_adminFilter);
+    if(t){
+      const tGrps=t.grp.split(',').map(g=>g.trim()).filter(Boolean);
+      students=DB.students.filter(s=>tGrps.some(tg=>s.grp===tg||s.grp.includes(tg)||tg.includes(s.grp)));
+    }
+  }
+  if(!students.length){
+    el.innerHTML=_adminFilter==='all'?
+      '<div class="empty"><span>📭</span><span>لم يُضف تلاميذ بعد</span></div>':
+      '<div class="empty"><span>🔍</span><span>لا تلاميذ مرتبطون بهذا الأستاذ</span></div>';
+    return;
+  }
+  const grps={};
+  students.forEach(s=>{if(!grps[s.grp])grps[s.grp]=[];grps[s.grp].push(s);});
+  el.innerHTML=Object.entries(grps).map(([g,sts])=>`
+    <div style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:6px">
+        <span class="bk bk-sky">${esc(g)}</span>
+        <span style="font-size:.72rem;color:var(--txt3)">${sts.length} تلميذ</span>
+      </div>
+      <div class="tw"><table class="tbl">
+        <thead><tr><th>#</th><th>الكود</th><th>الاسم</th><th>هاتف الولي</th><th></th></tr></thead>
+        <tbody>${sts.map((s,i)=>`
+          <tr><td style="color:var(--txt3)">${i+1}</td>
+          <td><span style="font-weight:900;font-size:.85rem;color:var(--gold);background:var(--gold-l);padding:2px 8px;border-radius:8px;border:1px solid rgba(255,193,7,.3)">${s.id}</span></td>
+          <td><b>${esc(s.name)}</b></td>
+          <td>${esc(s.ph||'—')}</td>
+          <td><button class="btn b-red b-sm" onclick="delS(${s.id})">🗑️</button></td></tr>`).join('')}
+        </tbody></table></div>
+    </div>`).join('');
+}
+
+/* مسح السجلات فقط — يحافظ على الأساتذة والتلاميذ */
+function clearAttendanceLogs(){
+  const count=DB.records.length;
+  if(!count){toast('⚠️ لا سجلات لمسحها','wrn');return;}
+  if(!confirm(`⚠️ سيتم مسح ${count} سجل حضور وكل الإشعارات والتبريرات.\nالأساتذة والتلاميذ لن يُمسحوا.\n\nمتأكد؟`))return;
+  DB.records=[];DB.notifications=[];DB.justifications=[];DB.offlineQueue=[];
+  _adminFilter='all';
+  save();
+  renderAdmin();renderNotifs('all');renderReport();renderParentNotifs();
+  const pa=document.getElementById('phone-area');
+  if(pa)pa.innerHTML='<div class="phone-empty"><span style="font-size:1.8rem">🔕</span><span>ستظهر الإشعارات هنا فور إرسال الأستاذ للسجل</span></div>';
+  toast(`✅ تم مسح ${count} سجل — الأساتذة والتلاميذ محفوظون`,'ok');
+}
+
+function renderStudents(){renderStudentsFiltered();}
+
+function renderTeachers(){
+  const el=document.getElementById('list-teachers');if(!el)return;
+  if(!DB.teachers.length){el.innerHTML='<div class="empty"><span>📭</span><span>لم يُضف أساتذة</span></div>';return;}
+  el.innerHTML=`<div class="tw"><table class="tbl">
+    <thead><tr><th>#</th><th>الاسم</th><th>المادة</th><th>الفوج</th><th>الهاتف</th><th></th></tr></thead>
+    <tbody>${DB.teachers.map((t,i)=>`
+      <tr><td style="color:var(--txt3)">${i+1}</td><td><b>${esc(t.name)}</b></td>
+      <td>${esc(t.sub||'—')}</td><td><span class="bk bk-sky">${esc(t.grp)}</span></td>
+      <td>${esc(t.ph||'—')}</td>
+      <td><button class="btn b-red b-sm" onclick="delT(${t.id})">🗑️</button></td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+function renderAdminLog(){
+  const el=document.getElementById('admin-log');if(!el)return;
+  // فلترة حسب الأستاذ المختار
+  const recs=_adminFilter==='all'
+    ? DB.records
+    : DB.records.filter(r=>r.teacherId===_adminFilter);
+  if(!recs.length){
+    el.innerHTML=_adminFilter==='all'
+      ?'<div class="empty"><span>📂</span><span>لا سجلات بعد</span></div>'
+      :`<div class="empty"><span>🔍</span><span>لا سجلات لهذا الأستاذ بعد</span></div>`;
+    return;
+  }
+  // ترتيب من الأحدث إلى الأقدم
+  const sorted=[...recs].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,80);
+  el.innerHTML=sorted.map(r=>`
+    <div style="background:var(--panel2);border-radius:10px;padding:11px 14px;margin-bottom:9px;border-right:3px solid var(--red)">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-bottom:7px">
+        <span>
+          <b>${esc(r.teacherName)}</b>
+          <span class="bk bk-sky">${esc(r.grp)}</span>
+          ${r.offline?'<span class="bk bk-amber">📡 أوفلاين</span>':''}
+        </span>
+        <span style="font-size:.7rem;color:var(--txt2)">🕐 ${esc(r.timeLabel)} — ${esc(r.dateLabel)}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px">
+        ${r.absent.map(n=>`<span class="bk bk-red">❌ ${esc(n)}</span>`).join('')}
+        ${r.tardy.map(n=>`<span class="bk bk-amber">⏰ ${esc(n)}</span>`).join('')}
+        ${r.present.map(n=>`<span class="bk bk-teal">✅ ${esc(n)}</span>`).join('')}
+      </div>
+      ${r.justif?`<div style="margin-top:7px;font-size:.75rem;color:var(--amber);background:var(--amber-l);border:1px solid rgba(251,140,0,.25);padding:5px 9px;border-radius:6px">🚪 حالة خروج اضطراري — الساعة ${esc(r.timeLabel)}<br><span style="color:var(--txt2)">${esc(r.justif)}</span></div>`:''}
+    </div>`).join('');
+}
+
+function renderJInbox(){
+  const el=document.getElementById('jinbox');if(!el)return;
+  const dot=document.getElementById('jinbox-dot');
+  if(dot)dot.style.display=DB.justifications.length?'inline-block':'none';
+  if(!DB.justifications.length){el.innerHTML='<div class="empty"><span>📬</span><span>لا تبريرات</span></div>';return;}
+  el.innerHTML=[...DB.justifications].sort((a,b)=>(b.ts||0)-(a.ts||0)).map(j=>{
+    const jid = j.studentId!=null ? Number(j.studentId) : null;
+    const realSt = jid ? DB.students.find(s=>Number(s.id)===jid) : null;
+    const realName = realSt ? realSt.name : j.studentName;
+    const grpLabel = realSt ? `<span class="bk bk-sky" style="font-size:.65rem">${esc(realSt.grp)}</span>` : '';
+    return `
+    <div style="background:var(--green-l);border:1px solid rgba(67,160,71,.35);border-right:4px solid var(--green);border-radius:10px;padding:12px 14px;margin-bottom:9px;animation:pgIn .3s var(--ez)">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;flex-wrap:wrap">
+        <span style="font-size:1.1rem">✅</span>
+        <span style="font-weight:900;color:var(--green);font-size:.88rem">✅ تبرير مقبول</span>
+        <span style="font-weight:800;color:var(--txt);font-size:.88rem">— ${esc(realName)}</span>
+        ${realSt?`<span class="bk" style="background:rgba(33,150,243,.15);color:var(--sky);border:1px solid rgba(33,150,243,.3);font-size:.65rem;padding:2px 7px;border-radius:10px">ID: ${realSt.id}</span>`:''}
+        ${grpLabel}
+        <span style="margin-right:auto;font-size:.68rem;color:var(--txt3)">${esc(j.timeLabel)} — ${esc(j.dateLabel)}</span>
+      </div>
+      <div style="font-size:.83rem;color:var(--txt2);background:var(--panel2);border-radius:8px;padding:8px 11px">${esc(j.text)}</div>
+      ${j.doc?`<div style="font-size:.72rem;color:var(--teal);margin-top:5px">📎 ${esc(j.doc)}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+/* ── TEACHERS CRUD ── */
+function addTeacher(){
+  const name=val('tn'),sub=val('tsub'),grp=val('tgrp'),ph=val('tph');
+  if(!name){toast('⚠️ أدخل الاسم','wrn');return;}
+  if(!grp){toast('⚠️ أدخل الفوج','wrn');return;}
+  DB.teachers.push({id:uid(),name,sub,grp,ph});
+  save();clrVal('tn','tsub','tgrp','tph');renderAdmin();
+  toast(`✅ ${name} — ${grp}`,'ok');
+}
+function delT(id){if(!confirm('حذف هذا الأستاذ؟'))return;DB.teachers=DB.teachers.filter(t=>t.id!==id);save();renderAdmin();toast('🗑️ تم');}
+
+/* ── STUDENTS CRUD ── */
+function addStudent(){
+  const name=val('sn'),grp=val('sgrp'),ph=val('sph'),em=val('sem');
+  if(!name){toast('⚠️ أدخل الاسم','wrn');return;}
+  if(!grp){toast('⚠️ أدخل الفوج','wrn');return;}
+  const code=nextStudentCode();
+  DB.students.push({id:code,name,grp,ph,em});
+  save();clrVal('sn','sgrp','sph','sem');renderAdmin();
+  toast(`✅ ${name} — الكود: ${code}`,'ok');
+}
+function delS(id){if(!confirm('حذف هذا التلميذ؟'))return;DB.students=DB.students.filter(s=>s.id!==id);save();renderAdmin();toast('🗑️ تم');}
+
+/* ── QR ── */
+function populateQRSel(){
+  const sel=document.getElementById('qr-sel');if(!sel)return;
+  sel.innerHTML='<option value="">-- اختر --</option>'+
+    DB.teachers.map(t=>`<option value="${t.id}">${esc(t.name)} (${esc(t.grp)})</option>`).join('');
+}
+function qrChange(){const id=parseInt(val('qr-sel')||'0');const t=DB.teachers.find(x=>x.id===id);const el=document.getElementById('qr-grp');if(el)el.value=t?t.grp:'';}
+let _qrTimer=null,_qrSecs=300;
+function genQR(){
+  const id=parseInt(val('qr-sel')||'0');
+  if(!id){toast('⚠️ اختر الأستاذ','wrn');return;}
+  const t=DB.teachers.find(x=>x.id===id);if(!t)return;
+  const code=`AMANE-${t.id}-${Date.now()}`;
+  DB.qr={code,teacherId:t.id,expires:Date.now()+300000};save();
+  const wrap=document.getElementById('qr-wrap');if(wrap)wrap.style.display='flex';
+  setEl('qr-for',`${t.name} — ${t.grp}`);
+  const qd=document.getElementById('qrcode');
+  if(qd){qd.innerHTML='';new QRCode(qd,{text:code,width:200,height:200,colorDark:'#0b1623',colorLight:'#ffffff'});}
+  _qrSecs=300;clearInterval(_qrTimer);
+  _qrTimer=setInterval(()=>{
+    _qrSecs--;
+    const m=String(Math.floor(_qrSecs/60)).padStart(2,'0'),s=String(_qrSecs%60).padStart(2,'0');
+    setEl('qr-cd',`${m}:${s}`);
+    if(_qrSecs<=0){clearInterval(_qrTimer);DB.qr=null;save();const w=document.getElementById('qr-wrap');if(w)w.style.display='none';toast('⏱️ انتهى رمز QR','wrn');}
+  },1000);
+  toast(`✅ رمز QR جاهز — ${t.name}`,'ok');
+}
+function cancelQR(){clearInterval(_qrTimer);DB.qr=null;save();const w=document.getElementById('qr-wrap');if(w)w.style.display='none';toast('❌ تم إلغاء QR');}
+function copyQR(){if(!DB.qr){toast('⚠️ لا رمز نشط','wrn');return;}copyText(DB.qr.code,'📋 تم نسخ رمز QR');}
+function genActivationCode(){
+  const id=parseInt(val('qr-sel')||'0');
+  if(!id){toast('⚠️ اختر الأستاذ أولاً','wrn');return;}
+  const t=DB.teachers.find(x=>x.id===id);if(!t)return;
+  const code=`ACT-${t.id}-${DB.cfg.school||'AMANE'}`;
+  const box=document.getElementById('act-code-box');if(box)box.style.display='block';
+  setEl('act-code-name',t.name);setEl('act-code-val',code);
+  toast(`🔑 رمز التفعيل لـ ${t.name} جاهز`,'ok');
+}
+function copyActCode(){const v=document.getElementById('act-code-val')?.textContent||'';copyText(v,'📋 تم نسخ رمز التفعيل');}
+function copyText(text,msg){
+  navigator.clipboard?.writeText(text).then(()=>toast(msg,'ok')).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast(msg,'ok');
+  });
+}
+
+/* ── DEMO DATA — بيانات العرض الرسمي ── */
+function loadDemo(){
+  // IDs ثابتة للعرض أمام اللجنة
+  const ID_IMAN  = 1001;
+  const ID_REDA  = 1002;
+  const ID_ZAID  = 1003;
+  const ID_T1    = 2001;
+  const ID_T2    = 2002;
+  const ID_T3    = 2003;
+
+  const TT=[
+    {id:ID_T1,name:'أ. كمال بوزيد',  sub:'رياضيات',grp:'1 ث – الفوج ب',ph:'0551234567'},
+    {id:ID_T2,name:'أ. نادية حميدي', sub:'فيزياء',  grp:'2 ث – الفوج أ',ph:'0552345678'},
+    {id:ID_T3,name:'أ. سعيد بوبكر',  sub:'عربية',   grp:'2 ث – الفوج أ',ph:'0553456789'},
+    {id:uid(),name:'أ. يوسف شاوي',  sub:'تاريخ',   grp:'1 ث – الفوج أ',ph:'0554567890'},
+  ];
+  // التلاميذ الثلاثة الرئيسيون للعرض
+  const SS=[
+    {id:ID_IMAN, name:'إيمان سليماني', grp:'1 ث – الفوج ب',ph:'0561111111',em:'iman@test.dz'},
+    {id:ID_REDA, name:'رضا بن محمد',   grp:'2 ث – الفوج أ',ph:'0562222222',em:'reda@test.dz'},
+    {id:ID_ZAID, name:'زيد بوخالفة',   grp:'2 ث – الفوج أ',ph:'0563333333',em:'zaid@test.dz'},
+    // تلاميذ إضافيون للواقعية
+    {id:1004,name:'آدم بوعلام',    grp:'1 ث – الفوج أ',ph:'0564444444',em:'adam@test.dz'},
+    {id:1005,name:'ليلى مزياني',   grp:'1 ث – الفوج أ',ph:'0565555555',em:'layla@test.dz'},
+    {id:1006,name:'أنس قاسمي',     grp:'1 ث – الفوج ب',ph:'0566666666',em:'anas@test.dz'},
+    {id:1007,name:'سارة بلقاسم',   grp:'1 ث – الفوج ب',ph:'0567777777',em:'sara@test.dz'},
+    {id:1008,name:'منى كريمي',     grp:'2 ث – الفوج أ',ph:'0568888888',em:'mona@test.dz'},
+    {id:1009,name:'هاجر طاهر',     grp:'2 ث – الفوج أ',ph:'0569999999',em:'hajar@test.dz'},
+    {id:1010,name:'أيمن بن سالم',  grp:'2 ث – الفوج ب',ph:'0551010101',em:'aimen@test.dz'},
+    {id:1011,name:'دنيا مراد',     grp:'2 ث – الفوج ب',ph:'0552020202',em:'dounya@test.dz'},
+    {id:1012,name:'كريم وناس',     grp:'2 ث – الفوج ب',ph:'0553030303',em:'karim@test.dz'},
+  ];
+
+  TT.forEach(t=>{if(!DB.teachers.find(x=>x.id===t.id))DB.teachers.push(t);});
+  SS.forEach(s=>{if(!DB.students.find(x=>x.id===s.id))DB.students.push(s);});
+
+  if(!DB.cfg.school)
+    DB.cfg={...DB.cfg,wilaya:'قسنطينة',level:'ثانوية',school:'الأمير عبد القادر',director:'المدير أحمد'};
+
+  // ═══ 5 سجلات غياب لزيد بوخالفة — يظهر باللون الأحمر فوراً ═══
+  const baseTs=Date.now()-5*24*3600000; // الأسبوع الماضي
+  const demoRecs=[
+    {absent:['زيد بوخالفة'],tardy:[],present:['إيمان سليماني','رضا بن عيسى','منى كريمي','هاجر طاهر'],grp:'2 ث – الفوج أ',teacherId:ID_T2,teacherName:'أ. نادية حميدي',sub:'فيزياء',day:0},
+    {absent:['زيد بوخالفة'],tardy:['رضا بن عيسى'],present:['إيمان سليماني','منى كريمي'],grp:'2 ث – الفوج أ',teacherId:ID_T3,teacherName:'أ. سعيد بوبكر',sub:'عربية',day:1},
+    {absent:['زيد بوخالفة','هاجر طاهر'],tardy:[],present:['إيمان سليماني','رضا بن عيسى','منى كريمي'],grp:'2 ث – الفوج أ',teacherId:ID_T2,teacherName:'أ. نادية حميدي',sub:'فيزياء',day:2},
+    {absent:['زيد بوخالفة'],tardy:['إيمان سليماني'],present:['رضا بن عيسى','منى كريمي','هاجر طاهر'],grp:'2 ث – الفوج أ',teacherId:ID_T3,teacherName:'أ. سعيد بوبكر',sub:'عربية',day:3},
+    {absent:['زيد بوخالفة','منى كريمي'],tardy:[],present:['إيمان سليماني','رضا بن عيسى','هاجر طاهر'],grp:'2 ث – الفوج أ',teacherId:ID_T2,teacherName:'أ. نادية حميدي',sub:'فيزياء',day:4},
+    // إيمان: تأخرة مرة واحدة فقط (حالة عادية)
+    {absent:[],tardy:['إيمان سليماني'],present:['رضا بن عيسى','زيد بوخالفة','منى كريمي'],grp:'2 ث – الفوج أ',teacherId:ID_T3,teacherName:'أ. سعيد بوبكر',sub:'عربية',day:5},
+  ];
+
+  const inst=getInst();
+  demoRecs.forEach((r,i)=>{
+    const ts=baseTs+i*86400000;
+    const d=new Date(ts);
+    const timeLabel=`08:${String(25+i*3).padStart(2,'0')} ص`;
+    const dateLabel=d.toLocaleDateString('ar-DZ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    const rec={
+      id:uid(),teacherId:r.teacherId,teacherName:r.teacherName,grp:r.grp,
+      present:r.present,absent:r.absent,tardy:r.tardy,
+      justif:'',timeLabel,dateLabel,ts,offline:false,synced:true
+    };
+    if(!DB.records.find(x=>x.teacherId===r.teacherId&&x.dateLabel===dateLabel&&x.grp===r.grp)){
+      DB.records.push(rec);
+      // إضافة إشعارات للتلاميذ الغائبين
+      mkNotifs(r.absent,r.tardy,DB.students,inst,timeLabel,dateLabel,'',r.sub,ts);
+    }
+  });
+
+  save();
+  renderAdmin();updateHeader();updateSwitchBar();
+
+  toast(`✅ بيانات العرض جاهزة!\n🚨 زيد: 5 غيابات (خطر)\n⏰ إيمان: ID=${ID_IMAN}\n📚 رضا: ID=${ID_REDA}\n⚠️ زيد: ID=${ID_ZAID}`,'ok');
+
+  // جدول الـ IDs في الكونسول
+  console.table([
+    {التلميذ:'إيمان سليماني', ID:ID_IMAN, الفوج:'1 ث – الفوج ب', الحالة:'عادي'},
+    {التلميذ:'رضا بن محمد',   ID:ID_REDA, الفوج:'2 ث – الفوج أ', الحالة:'تأخر × 1'},
+    {التلميذ:'زيد بوخالفة',   ID:ID_ZAID, الفوج:'2 ث – الفوج أ', الحالة:'🚨 5 غيابات — خطر!'},
+  ]);
+}
+
+/* ── IMPORT ── */
+const COL={
+  teachers:{name:['اسم_الأستاذ','اسم الأستاذ','name','Name','الاسم','teacher_name'],sub:['المادة','مادة','subject','Subject'],grp:['الفوج','فوج','group','Group','القسم','class'],ph:['الهاتف','هاتف','phone','Phone']},
+  students:{name:['اسم_التلميذ','اسم التلميذ','name','Name','الاسم','student_name'],grp:['الفوج','فوج','group','Group','القسم','class'],ph:['هاتف_الولي','هاتف الولي','parent_phone','phone','Phone'],em:['الإيميل','إيميل','email','Email']}
+};
+function fc(row,keys){for(const k of keys)if(row[k]!==undefined)return String(row[k]).trim();return '';}
+function importFile(ev,mode){
+  const file=ev.target.files[0];if(!file)return;
+  const rd=new FileReader();
+  rd.onload=e=>{
+    try{
+      let rows=[];
+      if(file.name.endsWith('.csv')){
+        const lines=e.target.result.split(/\r?\n/).filter(l=>l.trim());
+        const hdrs=lines[0].split(',').map(h=>h.trim().replace(/"/g,''));
+        rows=lines.slice(1).map(line=>{const vals=line.split(',').map(v=>v.trim().replace(/"/g,''));const o={};hdrs.forEach((h,i)=>o[h]=vals[i]||'');return o;});
+      } else {
+        const wb=XLSX.read(e.target.result,{type:'binary'});
+        rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+      }
+      processImport(rows,mode,file.name);
+    }catch(err){toast('❌ خطأ: '+err.message,'err');}
+  };
+  file.name.endsWith('.csv')?rd.readAsText(file,'UTF-8'):rd.readAsBinaryString(file);
+}
+function processImport(rows,mode,fname){
+  if(!rows.length){toast('⚠️ الملف فارغ','wrn');return;}
+  const map=COL[mode];let added=0,skip=0;
+  rows.forEach(row=>{
+    const name=fc(row,map.name),grp=fc(row,map.grp);
+    if(!name){skip++;return;}
+    if(mode==='teachers'){const sub=fc(row,map.sub),ph=fc(row,map.ph);if(!DB.teachers.find(t=>t.name===name&&t.grp===grp)){DB.teachers.push({id:uid(),name,sub,grp,ph});added++;}else skip++;}
+    else{const ph=fc(row,map.ph),em=fc(row,map.em);if(!DB.students.find(s=>s.name===name&&s.grp===grp)){DB.students.push({id:nextStudentCode(),name,grp,ph,em});added++;}else skip++;}
+  });
+  save();renderAdmin();
+  const prev=document.getElementById('imp-prev');
+  if(prev){prev.style.display='block';prev.innerHTML=`<div class="prow"><span>الملف</span><span>${esc(fname)}</span></div><div class="prow"><span>الحقول</span><span>${Object.keys(rows[0]).join('، ')}</span></div><div class="prow"><span style="color:var(--teal)">تمت إضافته</span><span style="color:var(--teal)">${added}</span></div><div class="prow"><span style="color:var(--amber)">تم تخطيه</span><span style="color:var(--amber)">${skip}</span></div>`;}
+  toast(`✅ استيراد: ${added} ${mode==='teachers'?'أستاذ':'تلميذ'}`,'ok');
+}
+function setupDropZones(){
+  ['fdrop-t','fdrop-s'].forEach(id=>{
+    const z=document.getElementById(id);if(!z)return;
+    z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over');});
+    z.addEventListener('dragleave',()=>z.classList.remove('over'));
+    z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');const file=e.dataTransfer.files[0];if(!file)return;importFile({target:{files:[file]}},id.includes('-t')?'teachers':'students');});
+  });
+}
+
+/* ══════════════════════════════════════════════
+   TEACHER
+══════════════════════════════════════════════ */
+function initTeacher(){
+  const t=DB.teachers.find(x=>x.id===DB.device?.teacherId);
+  if(!t){toast('⚠️ الأستاذ غير موجود. تحقق من البيانات.','err');return;}
+
+  // Build teacher switcher dropdown (للأجهزة المشتركة فقط — admin يستعملها)
+  buildTeacherSwitcher();
+
+  // Fill welcome card — بيانات الأستاذ الحالي فقط
+  setEl('tp-name', t.name);
+  setEl('tp-sub',  t.sub||'—');
+  setEl('tp-grp-label', t.grp||'—');
+  setEl('tp-time', nowT());
+
+  updateNet();renderOQ();
+  autoStartSession(t);
+}
+
+function buildTeacherSwitcher(){
+  const sel=document.getElementById('teacher-switcher-sel');
+  const badge=document.getElementById('tsw-count');
+  if(!sel)return;
+  const teachers=DB.teachers;
+  if(!teachers.length){
+    sel.innerHTML='<option value="">لا يوجد أساتذة مسجلون</option>';
+    if(badge)badge.textContent='';
+    return;
+  }
+  const currentId=DB.device?.teacherId;
+  sel.innerHTML='<option value="">-- اختر أستاذاً --</option>'+
+    teachers.map(t=>`<option value="${t.id}" ${t.id===currentId?'selected':''}>${esc(t.name)} — ${esc(t.sub||'—')} (${esc(t.grp||'—')})</option>`).join('');
+  if(badge)badge.textContent=`${teachers.length} أستاذ مسجل`;
+}
+
+function switchActiveTeacher(idStr){
+  const id=parseInt(idStr||'0');
+  if(!id){toast('⚠️ اختر أستاذاً من القائمة','wrn');return;}
+  const t=DB.teachers.find(x=>x.id===id);
+  if(!t){toast('⚠️ الأستاذ غير موجود','err');return;}
+  // Update session binding
+  DB.device={...(DB.device||{}),role:'teacher',teacherId:t.id,activatedAt:Date.now()};
+  DB.currentRole='teacher';
+  save();
+  // Reset active session
+  _session=null;
+  // Rebuild teacher page without full UI rebuild
+  setEl('tp-name', t.name);
+  setEl('tp-sub',  t.sub||'—');
+  setEl('tp-grp-label', t.grp||'—');
+  setEl('tp-time', nowT());
+  // Hide session panel and reset
+  const panel=document.getElementById('tpanel');if(panel)panel.style.display='none';
+  const cc=document.getElementById('checklist-card');if(cc)cc.style.display='none';
+  const startBtn=document.getElementById('btn-start-session');if(startBtn)startBtn.style.display='flex';
+  const grpSel=document.getElementById('tp-grp');if(grpSel)grpSel.innerHTML='<option value="">-- اختر الفوج --</option>';
+  // Update switch bar name
+  updateSwitchBar();
+  // Auto-start new session for new teacher
+  autoStartSession(t);
+  toast(`✅ تم التبديل إلى: ${t.name}`,'ok');
+}
+
+let _session=null;
+
+function autoStartSession(t){
+  // Start session silently right after init
+  _session={teacher:t,startTime:Date.now()};
+  const panel=document.getElementById('tpanel');if(panel)panel.style.display='block';
+  const startBtn=document.getElementById('btn-start-session');if(startBtn)startBtn.style.display='none';
+  buildGrpDropdown(t);
+  toast(`✅ جلسة نشطة — ${t.name}`,'ok');
+}
+
+function startSession(){
+  const t=DB.teachers.find(x=>x.id===DB.device?.teacherId);
+  if(!t){toast('⚠️ جهازك غير موثوق. أعد التثبيت.','err');return;}
+  if(_session){toast('⚠️ الجلسة نشطة بالفعل','wrn');return;}
+  _session={teacher:t,startTime:Date.now()};
+  const panel=document.getElementById('tpanel');if(panel)panel.style.display='block';
+  const startBtn=document.getElementById('btn-start-session');if(startBtn)startBtn.style.display='none';
+  setEl('tp-name',t.name);setEl('tp-sub',t.sub||'—');setEl('tp-time',nowT());
+  buildGrpDropdown(t);
+  toast(`✅ جلسة مبدوءة — ${t.name}`,'ok');
+}
+
+function endSession(){
+  _session=null;
+  const panel=document.getElementById('tpanel');if(panel)panel.style.display='none';
+  const cc=document.getElementById('checklist-card');if(cc)cc.style.display='none';
+  const startBtn=document.getElementById('btn-start-session');if(startBtn)startBtn.style.display='flex';
+  const sel=document.getElementById('tp-grp');if(sel)sel.value='';
+  toast('⏹️ تم إنهاء الجلسة');
+}
+
+function buildGrpDropdown(teacher){
+  // الأفواج الخاصة بهذا الأستاذ فقط — خصوصية كاملة
+  const tGrps=teacher.grp.split(',').map(g=>g.trim()).filter(Boolean);
+  let avail=[...new Set(
+    DB.students
+      .filter(s=>tGrps.some(tg=>s.grp===tg||s.grp.includes(tg)||tg.includes(s.grp)))
+      .map(s=>s.grp)
+  )];
+  // إذا لم يُعثر على أفواج مطابقة، لا تعرض أفواج الآخرين — الخصوصية أولاً
+  const sel=document.getElementById('tp-grp');if(!sel)return;
+  if(!avail.length){
+    sel.innerHTML='<option value="">⚠️ لا أفواج مرتبطة — تواصل مع الإدارة</option>';
+    return;
+  }
+  sel.innerHTML='<option value="">-- اختر الفوج --</option>'+
+    avail.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');
+  if(avail.length===1){sel.value=avail[0];onGrpSelect();}
+}
+
+function onGrpSelect(){
+  const grp=(document.getElementById('tp-grp')||{}).value;
+  const cc=document.getElementById('checklist-card');
+  if(!grp){if(cc)cc.style.display='none';return;}
+  if(cc)cc.style.display='block';
+  setEl('cl-grp-lbl',grp);buildChecklist(grp);
+}
+
+function buildChecklist(grp){
+  const sts=DB.students.filter(s=>s.grp===grp);
+  const el=document.getElementById('checklist');if(!el)return;
+  if(!sts.length){el.innerHTML=`<div style="background:var(--amber-l);border-radius:9px;padding:12px;font-size:.82rem;color:var(--amber)">⚠️ لا تلاميذ في الفوج <b>${esc(grp)}</b></div>`;return;}
+  el.innerHTML=sts.map(s=>`
+    <div class="arow" id="arow-${s.id}" data-st="present">
+      <span class="arow-name">🎓 ${esc(s.name)}</span>
+      <div class="arow-btns">
+        <button class="btn b-teal  b-sm" onclick="setSt(${s.id},'present')">✅ حاضر</button>
+        <button class="btn b-amber b-sm" onclick="setSt(${s.id},'tardy');showWaliInfo(${s.id},'tardy')">⏰ متأخر</button>
+        <button class="btn b-red   b-sm" onclick="setSt(${s.id},'absent');showWaliInfo(${s.id},'absent')">❌ غائب</button>
+      </div>
+    </div>`).join('');
+  sts.forEach(s=>setSt(s.id,'present'));
+}
+
+function setSt(id,st){const r=document.getElementById(`arow-${id}`);if(!r)return;r.className=`arow ${st}`;r.dataset.st=st;}
+
+/* ── عرض معلومات ولي التلميذ ── */
+function showWaliInfo(studentId, status){
+  const s=DB.students.find(x=>Number(x.id)===Number(studentId));
+  if(!s)return;
+
+  const avatar = status==='absent'?'❌':'⏰';
+  const statusColor = status==='absent'?'var(--red)':'var(--amber)';
+  const statusLabel = status==='absent'?'غائب الآن':'متأخر الآن';
+
+  setEl('wi-avatar', avatar);
+  setEl('wi-stname', esc(s.name));
+  setEl('wi-grp',
+    `<span class="bk bk-sky">${esc(s.grp)}</span>&nbsp;` +
+    `<span style="color:${statusColor};font-weight:800;font-size:.75rem">${statusLabel}</span>`
+  );
+
+  // إحصائيات الغياب الإجمالية لهذا التلميذ
+  const allAbs = DB.records.filter(r=>r.absent.includes(s.name)).length;
+  const allTrd = DB.records.filter(r=>r.tardy.includes(s.name)).length;
+  const countsEl = document.getElementById('wi-counts');
+  if(countsEl){
+    countsEl.innerHTML =
+      (allAbs ? `<span class="bk bk-red">❌ ${allAbs} غياب</span>` : '') +
+      (allTrd ? `<span class="bk bk-amber">⏰ ${allTrd} تأخر</span>` : '') +
+      (!allAbs && !allTrd ? `<span class="bk bk-teal">✅ لا سوابق</span>` : '');
+  }
+
+  const ph = s.ph||'';
+  const em = s.em||'';
+
+  // هاتف الولي مع زر مكالمة مباشرة
+  const phEl = document.getElementById('wi-ph');
+  const callBtn = document.getElementById('wi-call-btn');
+  if(phEl){
+    if(ph){
+      phEl.className='wali-row-val';
+      phEl.innerHTML=`<a href="tel:${esc(ph)}" style="color:var(--sky);text-decoration:none;font-size:.88rem">${esc(ph)}</a>`;
+      if(callBtn) callBtn.innerHTML=`<a href="tel:${esc(ph)}" class="btn b-teal b-sm" style="text-decoration:none">📞 اتصال</a>`;
+    } else {
+      phEl.className='wali-row-val empty';
+      phEl.textContent='غير مسجل';
+      if(callBtn) callBtn.innerHTML='';
+    }
+  }
+
+  // بريد الولي
+  const emEl = document.getElementById('wi-em');
+  if(emEl){
+    if(em){
+      emEl.className='wali-row-val';
+      emEl.innerHTML=`<a href="mailto:${esc(em)}" style="color:var(--sky);text-decoration:none;font-size:.85rem">${esc(em)}</a>`;
+    } else {
+      emEl.className='wali-row-val empty';
+      emEl.textContent='غير مسجل';
+    }
+  }
+
+  // آخر سجلات الغياب لهذا التلميذ (آخر 5)
+  const histEl=document.getElementById('wi-hist');
+  if(histEl){
+    const prevRecs=DB.records
+      .filter(r=>r.absent.includes(s.name)||r.tardy.includes(s.name))
+      .sort((a,b)=>(b.ts||0)-(a.ts||0))
+      .slice(0,5);
+    if(!prevRecs.length){
+      histEl.innerHTML='<div style="font-size:.74rem;color:var(--txt3);text-align:center;padding:8px">لا سجلات سابقة</div>';
+    } else {
+      histEl.innerHTML=prevRecs.map(r=>{
+        const isAbs=r.absent.includes(s.name);
+        return `<div class="wali-hist-item">
+          <span>${isAbs?'❌':'⏰'}</span>
+          <span style="flex:1;font-weight:700;color:${isAbs?'var(--red)':'var(--amber)'}">${isAbs?'غياب':'تأخر'}</span>
+          <span style="color:var(--txt2);font-size:.73rem">${esc(r.timeLabel)}</span>
+          <span style="color:var(--txt3);font-size:.7rem">${esc(r.dateLabel)}</span>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  document.getElementById('modal-wali-info').classList.add('open');
+}
+
+function closeWaliInfo(){
+  document.getElementById('modal-wali-info').classList.remove('open');
+}
+
+function markAll(st){
+  if(!_session)return;
+  const grp=(document.getElementById('tp-grp')||{}).value;
+  DB.students.filter(s=>s.grp===grp).forEach(s=>setSt(s.id,st||'present'));
+}
+
+/* ── SUBMIT ── */
+let _pend=null;
+function openConfirm(){
+  if(!_session){toast('⚠️ ابدأ جلسة أولاً','wrn');return;}
+  const grp=(document.getElementById('tp-grp')||{}).value;
+  if(!grp){toast('⚠️ اختر الفوج','wrn');return;}
+  const sts=DB.students.filter(s=>s.grp===grp);
+  if(!sts.length){toast('⚠️ لا تلاميذ','wrn');return;}
+  const present=[],absent=[],tardy=[];
+  sts.forEach(s=>{const st=(document.getElementById(`arow-${s.id}`)||{}).dataset?.st||'present';if(st==='absent')absent.push(s.name);else if(st==='tardy')tardy.push(s.name);else present.push(s.name);});
+  const justif=val('t-just');
+  const absReason=(document.getElementById('t-abs-reason')||{}).value||'';
+  const trdReason=(document.getElementById('t-trd-reason')||{}).value||'';
+  const absNote=(document.getElementById('t-abs-note')||{}).value?.trim()||'';
+  const exactTs=Date.now();
+  const timeLabel=new Date(exactTs).toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'});
+  const dateLabel=nowD();
+  _pend={teacher:_session.teacher,students:sts,grp,present,absent,tardy,justif,absReason,trdReason,absNote,exactTs,timeLabel,dateLabel};
+  setEl('modal-body',`
+    <div style="background:var(--panel2);border-radius:10px;padding:12px 14px;font-size:.84rem">
+      <div style="margin-bottom:8px;font-weight:700">⏰ وقت التسجيل: <span style="color:var(--sky)">${timeLabel}</span> ${!navigator.onLine?'<span class="bk bk-amber">📡 سيُحفظ أوفلاين</span>':''}</div>
+      <div style="margin-bottom:8px">${esc(_session.teacher.name)} · <span class="bk bk-sky">${esc(grp)}</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">
+        ${absent.map(n=>`<span class="bk bk-red">❌ ${esc(n)}</span>`).join('')}
+        ${tardy.map(n=>`<span class="bk bk-amber">⏰ ${esc(n)}</span>`).join('')}
+        ${present.map(n=>`<span class="bk bk-teal">✅ ${esc(n)}</span>`).join('')}
+      </div>
+      ${absReason&&absent.length?`<div style="margin-top:7px;font-size:.75rem;color:var(--red);background:var(--red-l);padding:5px 9px;border-radius:6px">📋 سبب الغياب: ${esc(absReason)}</div>`:''}
+      ${trdReason&&tardy.length?`<div style="margin-top:5px;font-size:.75rem;color:var(--amber);background:var(--amber-l);padding:5px 9px;border-radius:6px">📋 سبب التأخر: ${esc(trdReason)}</div>`:''}
+      ${absNote?`<div style="margin-top:5px;font-size:.75rem;color:var(--sky);background:var(--sky-l);padding:5px 9px;border-radius:6px">📝 ملاحظة للولي: ${esc(absNote)}</div>`:''}
+      ${justif?`<div style="margin-top:8px;font-size:.75rem;color:var(--amber);background:var(--amber-l);border:1px solid rgba(251,140,0,.25);padding:6px 10px;border-radius:6px">🚪 حالة خروج اضطراري — الساعة ${timeLabel}<br><span style="color:var(--txt2)">${esc(justif)}</span></div>`:''}
+    </div>
+    <p style="font-size:.74rem;color:var(--txt3);margin-top:9px">سيصل إشعار ثلاثي (Push + SMS + Email) لأولياء الغائبين والمتأخرين فوراً.</p>
+  `);
+  openM('modal-confirm');
+}
+
+function doSubmit(){
+  closeM('modal-confirm');
+  const {teacher,students,grp,present,absent,tardy,justif,absReason,trdReason,absNote,exactTs,timeLabel,dateLabel}=_pend;
+  const inst=getInst();const isOffline=!navigator.onLine;
+  const rec={id:uid(),teacherId:teacher.id,teacherName:teacher.name,grp,present,absent,tardy,justif,absReason:absReason||'',trdReason:trdReason||'',absNote:absNote||'',timeLabel,dateLabel,ts:exactTs,offline:isOffline,synced:!isOffline};
+  if(isOffline){
+    DB.offlineQueue.push(rec);save();renderOQ();
+    toast('📡 محفوظ أوفلاين — سيُرسل عند الاتصال','wrn');
+  } else {
+    DB.records.push(rec);
+    mkNotifs(absent,tardy,DB.students,inst,timeLabel,dateLabel,justif,teacher.sub,exactTs,absReason,trdReason,absNote);
+    save();
+    fireTripleNotifications(absent,tardy,DB.students,inst,timeLabel,justif,teacher.sub,teacher.name,grp,absReason,trdReason,absNote);
+    renderAdminLog();
+    renderFilterStats();
+    renderStats();
+    renderNotifs('all');
+    renderParentNotifs();
+    toast(`📤 تم الإرسال والإشعار الثلاثي — الساعة ${timeLabel}`,'ok');
+  }
+  clrVal('t-just');
+  const absR=document.getElementById('t-abs-reason');if(absR)absR.value='';
+  const trdR=document.getElementById('t-trd-reason');if(trdR)trdR.value='';
+  const absN=document.getElementById('t-abs-note');if(absN)absN.value='';
+  _pend=null;
+}
+
+/* ── OFFLINE QUEUE ── */
+function syncQueue(){
+  if(!DB.offlineQueue?.length)return;
+  const q=[...DB.offlineQueue];DB.offlineQueue=[];
+  const inst=getInst();
+  q.forEach(rec=>{
+    rec.synced=true;DB.records.push(rec);
+    const sts=DB.students.filter(s=>s.grp===rec.grp);
+    mkNotifs(rec.absent,rec.tardy,sts,inst,rec.timeLabel,rec.dateLabel,rec.justif,'',rec.ts);
+    fireTripleNotifications(rec.absent,rec.tardy,sts,inst,rec.timeLabel,rec.justif,'',rec.teacherName,rec.grp);
+  });
+  save();if(q.length)toast(`✅ تمت مزامنة ${q.length} سجل`,'ok');
+}
+function renderOQ(){
+  const card=document.getElementById('oq-card');const list=document.getElementById('oq-list');
+  if(!card||!list)return;
+  if(!DB.offlineQueue?.length){card.style.display='none';return;}
+  card.style.display='block';
+  list.innerHTML=DB.offlineQueue.map(r=>`<div class="nitem pend"><div class="nhd"><div class="ntit">📡 ${esc(r.grp)}</div><div class="ntm">${esc(r.timeLabel)}</div></div><div class="nbdy">غائبون: ${r.absent.length} · متأخرون: ${r.tardy.length} · ينتظر المزامنة</div></div>`).join('');
+}
+
+/* ══════════════════════════════════════════════
+   🔔 TRIPLE NOTIFICATIONS — INSTANT DELIVERY
+   Push + SMS (toast) + Email (toast) + Phone UI
+══════════════════════════════════════════════ */
+function mkNotifs(absent,tardy,students,inst,timeLabel,dateLabel,justif,subject,ts,absReason,trdReason,absNote){
+  const mkN=(name,type)=>{
+    const st = DB.students.find(s=>s.name===name) || students.find(s=>s.name===name);
+    const sid = st ? Number(st.id) : null;
+    const reason = type==='absent' ? (absReason||'') : (trdReason||'');
+    DB.notifications.push({
+      id:uid(),
+      type,
+      inst,
+      studentName: name,
+      studentId:   sid,
+      timeLabel,
+      dateLabel,
+      subject,
+      ph:  st?.ph||'',
+      em:  st?.em||'',
+      justif: null,
+      absReason: reason,
+      absNote:   absNote||'',
+      ts:  ts||Date.now()
+    });
+  };
+  absent.forEach(n=>mkN(n,'absent'));
+  tardy.forEach(n=>mkN(n,'tardy'));
+}
+
+function buildNotifText(name,type,timeLabel,subject,justif,teacherName,grp,inst,absReason,absNote){
+  const typeAr=type==='absent'?'غائب عن الدراسة':'متأخر عن الحصة';
+  const emoji=type==='absent'?'❌':'⏰';
+  let msg=`${emoji} إشعار من ${inst}\n`;
+  msg+=`السيد/ة ولي أمر التلميذ(ة) ${name}،\n`;
+  msg+=`نُعلمكم بأن ابنكم/ابنتكم ${typeAr} اليوم`;
+  msg+=` الساعة ${timeLabel}`;
+  if(subject) msg+=`، حصة مادة: ${subject}`;
+  if(teacherName) msg+=`، بإشراف: ${teacherName}`;
+  if(grp) msg+=`، الفوج: ${grp}`;
+  if(absReason) msg+=`.\n📋 السبب: ${absReason}`;
+  if(absNote) msg+=`\n📝 ملاحظة: ${absNote}`;
+  if(justif) msg+=`.\n🚪 ملاحظة خروج اضطراري: ${justif}`;
+  msg+=`.\nيرجى التواصل مع الإدارة أو إرسال تبرير عبر التطبيق.`;
+  return msg;
+}
+
+function fireTripleNotifications(absent,tardy,students,inst,timeLabel,justif,subject,teacherName,grp,absReason,trdReason,absNote){
+  const cfg=DB.cfg;
+  const items=[
+    ...absent.map(n=>({name:n,type:'absent',lbl:'غائب منذ',emoji:'❌',label:'تنبيه غياب',reason:absReason||''})),
+    ...tardy.map(n=>({name:n,type:'tardy', lbl:'متأخر منذ',emoji:'⏰',label:'تنبيه تأخر',reason:trdReason||''}))
+  ];
+  if(!items.length)return;
+  items.forEach((item,i)=>{
+    const st=DB.students.find(s=>s.name===item.name)||students.find(s=>s.name===item.name);
+    const fullText=buildNotifText(item.name,item.type,timeLabel,subject,justif,teacherName,grp,inst,item.reason,absNote);
+    const shortTitle=`${inst} — ${item.label}: ${item.name}`;
+    let shortBody=`${item.emoji} ابنكم ${item.name} ${item.lbl} الساعة ${timeLabel}`;
+    if(subject) shortBody+=` — ${subject}`;
+    if(item.reason) shortBody+=` · ${item.reason}`;
+    shortBody+='.';
+
+    setTimeout(()=>{
+      /* ① PUSH NOTIFICATION */
+      if(cfg.push&&Notification.permission==='granted'){
+        new Notification(`🛡️ ${shortTitle}`,{body:shortBody,dir:'rtl',lang:'ar',vibrate:[200,100,200],icon:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🛡️</text></svg>'});
+      }
+      /* ② SMS */
+      if(cfg.sms&&st?.ph){
+        toast(`📱 SMS → ${st.ph}: ${shortBody}`.substring(0,130)+'...','',4500);
+        console.log(`[SMS → ${st.ph}]\n${fullText}`);
+      }
+      /* ③ EMAIL */
+      if(cfg.email&&st?.em){
+        toast(`📧 Email → ${st.em} — ${item.label}: ${item.name}`,'',4500);
+        console.log(`[EMAIL → ${st.em}]\nالموضوع: ${item.label} — ${item.name}\n${fullText}`);
+      }
+      /* ④ IN-APP POPUP (نفس محتوى SMS+Email) */
+      if(i===0) showPhonePopup(inst,item.name,item.type,item.lbl,timeLabel,subject,justif,item.reason,absNote);
+      addToPhone(inst,item.name,item.type,item.lbl,timeLabel,subject,justif,item.reason,absNote);
+      renderParentNotifs();
+      renderParentIdentity();
+    },i*1100);
+  });
+}
+
+function showPhonePopup(inst,name,type,lbl,timeLabel,subject,justif,absReason,absNote){
+  let typeEmoji,typeLabel;
+  if(type==='absent'){typeEmoji='❌';typeLabel='تنبيه غياب';}
+  else if(type==='tardy'){typeEmoji='⏰';typeLabel='تنبيه تأخر';}
+  else if(type==='just'){typeEmoji='✅';typeLabel='تبرير مُرسل';}
+  else {typeEmoji='🔔';typeLabel='إشعار';}
+
+  setEl('pp-app', inst);
+  setEl('pp-tit', `${typeEmoji} ${typeLabel} — ${esc(name)}`);
+  setEl('pp-ts', `الآن · ${timeLabel}`);
+
+  // بناء نص الرسالة الكامل (نفس SMS + Email)
+  const typeAr = type==='absent' ? 'غائب عن الدراسة' : type==='tardy' ? 'متأخر عن الحصة' : 'تبرير';
+  let msgHtml = `<b>${typeEmoji} ${esc(name)}</b> ${esc(typeAr)} اليوم الساعة <b>${esc(timeLabel)}</b>`;
+  if(subject) msgHtml += `<br>📚 مادة: <b>${esc(subject)}</b>`;
+  if(absReason) msgHtml += `<br>📋 السبب: <span style="color:#ffcc80">${esc(absReason)}</span>`;
+  if(absNote) msgHtml += `<br>📝 ملاحظة: <span style="color:#80cbc4">${esc(absNote)}</span>`;
+  if(justif && type==='just') msgHtml += `<br><span style="color:#81c784">✅ التبرير: ${esc(justif)}</span>`;
+  if(type!=='just') msgHtml += `<br><span style="color:#78909c;font-size:.72rem">يرجى التواصل مع الإدارة أو إرسال تبرير.</span>`;
+
+  const bdy = document.getElementById('pp-bdy');
+  if(bdy) bdy.innerHTML = msgHtml;
+
+  // تحديث تلميح التلميذ في نموذج التبرير
+  const hint = document.getElementById('pp-student-hint');
+  if(hint) hint.textContent = `📌 التبرير سيُرسل باسم التلميذ: ${name}`;
+
+  // إعادة تعيين نموذج التبرير
+  hideInlineJustForm();
+  // إخفاء زر التبرير عند إشعار التبرير
+  const justBtn = document.getElementById('pp-just-btn');
+  if(justBtn) justBtn.style.display = type==='just' ? 'none' : 'flex';
+
+  // حفظ اسم التلميذ للاستخدام عند الإرسال
+  window._ppStudentName = name;
+
+  openM('modal-phone');
+}
+
+/* ══ نموذج التبرير المدمج في الإشعار ══ */
+function showInlineJustForm(){
+  const form = document.getElementById('pp-just-form');
+  const actions = document.getElementById('pp-actions-main');
+  if(form) form.style.display = 'block';
+  if(actions) actions.style.display = 'none';
+}
+
+function hideInlineJustForm(){
+  const form = document.getElementById('pp-just-form');
+  const actions = document.getElementById('pp-actions-main');
+  if(form){ form.style.display='none'; }
+  if(actions) actions.style.display = 'flex';
+  // مسح الحقول
+  const reason = document.getElementById('pp-just-reason');
+  const text = document.getElementById('pp-just-text');
+  const doc = document.getElementById('pp-just-doc');
+  if(reason) reason.value = '';
+  if(text) text.value = '';
+  if(doc) doc.value = '';
+}
+
+function submitInlineJust(){
+  const reason = (document.getElementById('pp-just-reason')||{}).value || '';
+  const text = ((document.getElementById('pp-just-text')||{}).value || '').trim();
+  const doc  = ((document.getElementById('pp-just-doc')||{}).value || '').trim();
+  const name = window._ppStudentName || '';
+  if(!reason){ toast('⚠️ اختر سبب التبرير','wrn'); return; }
+  if(!text){ toast('⚠️ اكتب تفاصيل التبرير','wrn'); return; }
+
+  const sid = DB.device?.parentStudentId != null ? Number(DB.device.parentStudentId) : null;
+  let st = sid ? DB.students.find(s=>Number(s.id)===sid) : null;
+  if(!st && name) st = DB.students.find(s=>s.name===name);
+  if(!st){ toast('⚠️ لم يُعثر على بيانات التلميذ — تأكد من تسجيل الدخول كولي','err'); return; }
+
+  const fullText = reason + (text ? ' — ' + text : '');
+  const j = {
+    id: uid(),
+    studentName: st.name,
+    studentId:   Number(st.id),
+    text: fullText,
+    doc: doc || '',
+    reason: reason,
+    timeLabel: nowT(),
+    dateLabel: nowD(),
+    ts: Date.now(),
+    status: 'pending'
+  };
+  DB.justifications.push(j);
+
+  // تحديث حالة الإشعارات المرتبطة بهذا التلميذ
+  DB.notifications
+    .filter(n=>(n.studentId!=null && Number(n.studentId)===Number(st.id)) || n.studentName===st.name)
+    .forEach(n=>{ n.hasJustification=true; n.justText=fullText; });
+  save();
+
+  // تحديث جميع الواجهات
+  try{ renderParentNotifs(); }catch(e){}
+  try{ renderParentIdentity(); }catch(e){}
+  try{ renderNotifs('all'); }catch(e){}
+  try{ renderJInbox(); }catch(e){}
+  try{ renderAdminLog(); }catch(e){}
+  try{ renderStats(); }catch(e){}
+  try{ addToPhone(getInst()||'المؤسسة', st.name, 'just', 'تبرير مرسل ✅', nowT(), '', fullText); }catch(e){}
+
+  // إغلاق النموذج وإعادة تهيئته
+  const justForm = document.getElementById('pp-just-form');
+  const mainActions = document.getElementById('pp-actions-main');
+  if(justForm) justForm.style.display='none';
+  if(mainActions) mainActions.style.display='flex';
+  // مسح الحقول
+  const r=document.getElementById('pp-just-reason'); if(r) r.value='';
+  const t=document.getElementById('pp-just-text'); if(t) t.value='';
+  const d=document.getElementById('pp-just-doc'); if(d) d.value='';
+
+  closeM('modal-phone');
+  toast(`✅ تم إرسال تبرير ${st.name} إلى الإدارة`,'ok');
+}
+
+function addToPhone(inst,name,type,lbl,timeLabel,subject,justif,absReason,absNote){
+  const area=document.getElementById('phone-area');if(!area)return;
+  const em=area.querySelector('.phone-empty');if(em)em.remove();
+  let typeEmoji,typeLabel;
+  if(type==='absent'){typeEmoji='❌';typeLabel='تنبيه غياب';}
+  else if(type==='tardy'){typeEmoji='⏰';typeLabel='تنبيه تأخر';}
+  else if(type==='just'){typeEmoji='✅';typeLabel='تبرير مُرسل';}
+  else {typeEmoji='🔔';typeLabel='إشعار';}
+  const div=document.createElement('div');div.className='pn';
+  let bodyHtml='';
+  if(subject) bodyHtml+=`<span style="color:#90caf9">${esc(subject)}</span><br>`;
+  if(absReason) bodyHtml+=`<span style="color:#ffcc80;font-size:.65rem">📋 ${esc(absReason)}</span><br>`;
+  if(absNote) bodyHtml+=`<span style="color:#80cbc4;font-size:.65rem">📝 ${esc(absNote)}</span><br>`;
+  if(justif && type==='just') bodyHtml+=`<span style="color:#81c784">✅ ${esc(justif)}</span>`;
+  div.innerHTML=`
+    <div class="pn-app">🛡️ ${esc(inst)}</div>
+    <div class="pn-tit">${typeEmoji} ${typeLabel}</div>
+    <div class="pn-tit" style="font-size:.78rem;margin-top:2px">${esc(name)} — ${esc(timeLabel)}</div>
+    ${bodyHtml?`<div class="pn-bdy">${bodyHtml}</div>`:''}
+    <div class="pn-ts">${esc(timeLabel)}</div>
+    <div class="pn-acts">
+      ${type!=='just'?`<button class="pn-btn" onclick="window._ppStudentName='${esc(name)}';showInlineJustForm();openM('modal-phone')">📨 تبرير</button>`:''}
+      <button class="pn-btn" onclick="this.closest('.pn').remove()">إغلاق</button>
+    </div>`;
+  area.insertBefore(div,area.firstChild);
+}
+
+function goParentJust(){
+  closeM('modal-phone');
+  const pt=document.querySelector('[data-pg="pg-parent"]');
+  if(pt){goTab(pt);}
+}
+
+/* ══════════════════════════════════════════════
+   PARENT
+══════════════════════════════════════════════ */
+function initParent(){
+  renderParentIdentity();
+  renderParentNotifs();
+  updateJustStudentHint();
+  tickClock();
+}
+
+function updateJustStudentHint(){
+  const sid = DB.device?.parentStudentId!=null ? Number(DB.device.parentStudentId) : null;
+  const st = sid ? DB.students.find(x=>Number(x.id)===sid) : null;
+  const hint = document.getElementById('just-student-hint');
+  const nameHint = document.getElementById('just-student-name-hint');
+  if(!hint||!nameHint)return;
+  if(st){
+    nameHint.innerHTML = `<b>${esc(st.name)}</b> <span style="font-size:.7rem;opacity:.8">(ID: ${st.id} · ${esc(st.grp)})</span>`;
+    hint.style.display='block';
+  } else {
+    hint.style.display='none';
+  }
+}
+
+function renderParentIdentity(){
+  const sid = DB.device?.parentStudentId!=null ? Number(DB.device.parentStudentId) : null;
+  const mainSt = sid ? DB.students.find(x=>Number(x.id)===sid) : null;
+  const nameEl = document.getElementById('parent-identity-name');
+  const infoEl = document.getElementById('parent-identity-info');
+  if(!nameEl||!infoEl)return;
+  if(!mainSt){
+    nameEl.textContent='غير محدد';
+    infoEl.textContent='اضغط "تغيير الابن" لاختيار ابنك';
+    return;
+  }
+  // حساب الإخوة
+  const siblings = mainSt.ph
+    ? DB.students.filter(s=>Number(s.id)!==sid && s.ph===mainSt.ph)
+    : [];
+  nameEl.textContent = mainSt.name;
+  const absCount = DB.records.filter(r=>r.absent.includes(mainSt.name)).length;
+  const trdCount = DB.records.filter(r=>r.tardy.includes(mainSt.name)).length;
+  infoEl.innerHTML =
+    `<span class="bk bk-sky">${esc(mainSt.grp)}</span>` +
+    (siblings.length ? ` · <span class="bk bk-teal">+${siblings.length} إخوة</span>` : '') +
+    (absCount ? ` · <span class="bk bk-red">${absCount} غياب</span>` : '') +
+    (trdCount ? ` · <span class="bk bk-amber">${trdCount} تأخر</span>` : '');
+}
+
+function renderParentNotifs(){
+  const el=document.getElementById('parent-notifs');if(!el)return;
+  const sid = DB.device?.parentStudentId != null ? Number(DB.device.parentStudentId) : null;
+  const mainSt = sid ? DB.students.find(x=>Number(x.id)===sid) : null;
+
+  // جمع كل أبناء هذا الولي: التلميذ المختار + كل من له نفس رقم هاتف الولي
+  let myStudents=[];
+  if(mainSt){
+    myStudents.push(mainSt);
+    if(mainSt.ph){
+      // إضافة إخوة بنفس رقم الهاتف (أبناء الولي الآخرون)
+      const siblings=DB.students.filter(s=>
+        Number(s.id)!==Number(mainSt.id) && s.ph && s.ph===mainSt.ph
+      );
+      myStudents=[...myStudents,...siblings];
+    }
+  }
+
+  // جمع إشعارات هذا التلميذ فقط — لا نعرض إشعارات غيره أبداً
+  let list=[];
+  if(!sid){
+    el.innerHTML='<div class="empty"><span>🔕</span><span>أدخل كود التلميذ لعرض إشعاراته</span></div>';
+    return;
+  }
+  if(myStudents.length){
+    const ids=new Set(myStudents.map(s=>Number(s.id)));
+    const names=new Set(myStudents.map(s=>s.name));
+    list=DB.notifications.filter(n=>{
+      const nid=n.studentId!=null?Number(n.studentId):null;
+      return (nid && ids.has(nid)) || names.has(n.studentName);
+    });
+  }
+
+  if(!list.length){
+    el.innerHTML='<div class="empty"><span>🔕</span><span>لا إشعارات بعد — ستظهر هنا فور تسجيل الأستاذ للغياب</span></div>';
+    return;
+  }
+
+  // تجميع الإشعارات حسب التلميذ لعرض منظّم
+  const byChild={};
+  list.forEach(n=>{
+    const nid=n.studentId!=null?Number(n.studentId):null;
+    const realSt=nid?DB.students.find(s=>Number(s.id)===nid):null;
+    const realName=realSt?realSt.name:n.studentName;
+    if(!byChild[realName])byChild[realName]=[];
+    byChild[realName].push({...n,_realName:realName});
+  });
+
+  const html=Object.entries(byChild).map(([childName,notifs])=>{
+    const childSt=DB.students.find(s=>s.name===childName);
+    const sorted=[...notifs].sort((a,b)=>(b.ts||0)-(a.ts||0));
+    return `
+    <div class="child-section">
+      <div class="child-section-hd">
+        🎓 ${esc(childName)}
+        ${childSt?`<span style="font-size:.68rem;color:var(--txt3)">${esc(childSt.grp)}</span>`:''}
+        <span class="bk bk-sky" style="margin-right:auto">${sorted.length} إشعار</span>
+      </div>
+      ${sorted.map(n=>`
+      <div class="nitem ${n.type}">
+        <div class="nhd"><div class="ntit">🛡️ ${esc(n.inst||'أمان')}</div><div class="ntm">🕐 ${esc(n.timeLabel)}</div></div>
+        <div class="nbdy">
+          ${n.type==='absent'?'<span class="bk bk-red">❌ غائب عن الدراسة</span>':n.type==='tardy'?'<span class="bk bk-amber">⏰ متأخر</span>':'<span class="bk bk-teal">✅ مبرر غيابه</span>'}
+          منذ الساعة <b>${esc(n.timeLabel)}</b>${n.subject?` — مادة <b>${esc(n.subject)}</b>`:''}
+          ${n.absReason?`<br><span style="font-size:.73rem;color:${n.type==='absent'?'var(--red)':'var(--amber)'};background:${n.type==='absent'?'var(--red-l)':'var(--amber-l)'};padding:2px 7px;border-radius:6px;display:inline-block;margin-top:3px">📋 السبب: ${esc(n.absReason)}</span>`:''}
+          ${n.absNote?`<br><span style="font-size:.72rem;color:var(--sky);background:var(--sky-l);padding:2px 7px;border-radius:6px;display:inline-block;margin-top:2px">📝 ${esc(n.absNote)}</span>`:''}
+          ${(n.justif && n.type==='just')?`<br><span style="font-size:.75rem;color:var(--teal);background:var(--teal-l);padding:2px 7px;border-radius:6px;display:inline-block;margin-top:3px">✅ تبرير مرسل: ${esc(n.justif)}</span>`:''}
+        </div>
+        <div style="font-size:.69rem;color:var(--txt3);margin-top:4px">${esc(n.dateLabel)}</div>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+
+  el.innerHTML=html;
+}
+
+function sendJust(){
+  const text=val('p-txt');const doc=val('p-doc');
+  if(!text){toast('⚠️ اكتب نص التبرير','wrn');return;}
+  const sid = DB.device?.parentStudentId != null ? Number(DB.device.parentStudentId) : null;
+  const st  = sid ? DB.students.find(s=>Number(s.id)===sid) : null;
+  if(!st){toast('⚠️ لم يُعثر على بيانات التلميذ — تحقق من ربط الجهاز','err');return;}
+
+  const j={
+    id:uid(),
+    studentName: st.name,
+    studentId:   sid,
+    text, doc,
+    timeLabel: nowT(),
+    dateLabel: nowD(),
+    ts: Date.now()
+  };
+  DB.justifications.push(j);
+
+  // تحديث حالة كل إشعار متعلق بهذا التلميذ إلى 'just'
+  DB.notifications
+    .filter(n => (n.studentId!=null && Number(n.studentId)===sid) || n.studentName===st.name)
+    .forEach(n => { n.type='just'; n.studentName=st.name; n.studentId=sid; });
+
+  save();clrVal('p-txt','p-doc');
+
+  // تحديث فوري لجميع الواجهات
+  renderParentNotifs();
+  renderParentIdentity();
+  renderNotifs('all');
+  renderJInbox();       // ← تحديث سجل المدير فوراً بـ "تبرير مقبول" أخضر
+  renderAdminLog();
+  renderStats();
+
+  // محاكاة الهاتف — نستخدم 'just' كـ type للتمييز
+  addToPhone(getInst()||'المؤسسة', st.name, 'just', 'تبرير مرسل ✅', nowT(), '', text);
+  showPhonePopup(getInst()||'المؤسسة', st.name, 'just', 'تبرير مرسل ✅', nowT(), '', text);
+  toast(`✅ تبرير ${st.name} (ID: ${sid}) — وصل للمدير فوراً`,'ok');
+}
+
+/* ══════════════════════════════════════════════
+   NOTIFS PAGE
+══════════════════════════════════════════════ */
+function renderNotifs(filter){
+  const el=document.getElementById('notifs-list');if(!el)return;
+  let list=filter==='all'?DB.notifications:DB.notifications.filter(n=>n.type===filter);
+  if(!list.length){el.innerHTML='<div class="empty"><span>🔕</span><span>لا إشعارات</span></div>';return;}
+  el.innerHTML=[...list].sort((a,b)=>(b.ts||0)-(a.ts||0)).map(n=>{
+    const nid = n.studentId!=null ? Number(n.studentId) : null;
+    const realSt = nid ? DB.students.find(s=>Number(s.id)===nid) : null;
+    const realName = realSt ? realSt.name : n.studentName;
+    return `
+    <div class="nitem ${n.type}">
+      <div class="nhd"><div class="ntit">🛡️ ${esc(n.inst||'أمان')}</div><div class="ntm">🕐 ${esc(n.timeLabel)}</div></div>
+      <div class="nbdy">
+        <b>${esc(realName)}</b> —
+        <span class="bk ${n.type==='absent'?'bk-red':n.type==='tardy'?'bk-amber':'bk-teal'}">
+          ${n.type==='absent'?'❌ غائب':n.type==='tardy'?'⏰ متأخر':'✅ مبرر'}
+        </span>
+        ${n.subject?`<span class="bk bk-muted">📚 ${esc(n.subject)}</span>`:''}
+        <span style="font-size:.77rem;color:var(--txt2);margin-right:4px">الساعة ${esc(n.timeLabel)}</span>
+      </div>
+      ${n.absReason?`<div style="margin-top:5px;background:${n.type==='absent'?'var(--red-l)':'var(--amber-l)'};border:1px solid ${n.type==='absent'?'rgba(229,57,53,.2)':'rgba(251,140,0,.2)'};padding:4px 9px;border-radius:7px;font-size:.74rem;color:${n.type==='absent'?'var(--red)':'var(--amber)'}">📋 السبب: ${esc(n.absReason)}</div>`:''}
+      ${n.absNote?`<div style="margin-top:4px;background:var(--sky-l);border:1px solid rgba(33,150,243,.2);padding:4px 9px;border-radius:7px;font-size:.73rem;color:var(--sky)">📝 ملاحظة: ${esc(n.absNote)}</div>`:''}
+      ${n.justif?`<div style="margin-top:6px;background:var(--amber-l);border:1px solid rgba(251,140,0,.2);padding:5px 9px;border-radius:7px;font-size:.75rem;color:var(--amber)">🚪 خروج اضطراري — ${esc(n.timeLabel)}: ${esc(n.justif)}</div>`:''}
+      <div style="font-size:.69rem;color:var(--txt3);margin-top:5px">${esc(n.dateLabel)}</div>
+    </div>`;
+  }).join('');
+}
+function fN(f){renderNotifs(f);}
+
+/* ══════════════════════════════════════════════
+   REPORTS
+══════════════════════════════════════════════ */
+function populateReportFilters(){
+  const tSel=document.getElementById('rpt-teacher');
+  const gSel=document.getElementById('rpt-grp');
+  if(tSel){
+    const cur=tSel.value;
+    tSel.innerHTML='<option value="">كل الأساتذة</option>'+
+      DB.teachers.map(t=>`<option value="${esc(t.id)}" ${String(t.id)===cur?'selected':''}>${esc(t.name)}</option>`).join('');
+  }
+  if(gSel){
+    const cur=gSel.value;
+    const grps=[...new Set(DB.students.map(s=>s.grp))].sort();
+    gSel.innerHTML='<option value="">كل الأفواج</option>'+
+      grps.map(g=>`<option value="${esc(g)}" ${g===cur?'selected':''}>${esc(g)}</option>`).join('');
+  }
+}
+
+function renderReport(){
+  const el=document.getElementById('report-body');if(!el)return;
+  populateReportFilters();
+
+  const teacherFilter=document.getElementById('rpt-teacher')?.value||'';
+  const grpFilter=document.getElementById('rpt-grp')?.value||'';
+  const search=(document.getElementById('rpt-search')?.value||'').trim().toLowerCase();
+
+  let recs=DB.records;
+  if(teacherFilter) recs=recs.filter(r=>String(r.teacherId)===teacherFilter);
+  if(grpFilter)     recs=recs.filter(r=>r.grp===grpFilter);
+
+  if(!recs.length){
+    el.innerHTML='<div class="empty"><span>📊</span><span>لا بيانات تطابق الفلتر</span></div>';
+    updateDangerCounter({});
+    return;
+  }
+
+  // تجميع الغيابات والتأخرات حسب التلميذ
+  const cnt={};
+  recs.forEach(r=>{
+    r.absent.forEach(n=>{cnt[n]=cnt[n]||{a:0,t:0,grp:r.grp,teacher:r.teacherName};cnt[n].a++;});
+    r.tardy.forEach(n=>{cnt[n]=cnt[n]||{a:0,t:0,grp:r.grp,teacher:r.teacherName};cnt[n].t++;});
+  });
+
+  let rows=Object.entries(cnt).sort((a,b)=>(b[1].a+b[1].t)-(a[1].a+a[1].t));
+
+  // فلتر البحث بالاسم
+  if(search) rows=rows.filter(([n])=>n.toLowerCase().includes(search));
+
+  updateDangerCounter(cnt);
+
+  if(!rows.length){
+    el.innerHTML='<div class="empty"><span>✅</span><span>لا غيابات في النتائج</span></div>';
+    return;
+  }
+
+  el.innerHTML=`
+  <div style="margin-bottom:8px;font-size:.76rem;color:var(--txt3)">${rows.length} تلميذ — ${recs.length} سجل حضور</div>
+  <div class="tw"><table class="tbl" id="report-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>التلميذ</th>
+        <th>الفوج</th>
+        <th style="color:var(--red)">❌ غياب</th>
+        <th style="color:var(--amber)">⏰ تأخر</th>
+        <th>المجموع</th>
+        <th>الحالة</th>
+      </tr>
+    </thead>
+    <tbody>
+    ${rows.map(([n,c],i)=>{
+      const tot=c.a+c.t;
+      const isDanger=c.a>=5;
+      const isWarn=!isDanger&&tot>=3;
+      const rowCls=isDanger?'risk-row':'';
+      const st=DB.students.find(s=>s.name===n);
+      const grp=st?st.grp:c.grp||'—';
+      let lvl;
+      if(isDanger) lvl=`<span class="risk-badge-danger">🚨 خطر</span>`;
+      else if(isWarn) lvl=`<span class="bk bk-amber">⚠️ تحذير</span>`;
+      else lvl=`<span class="bk bk-teal">✅ عادي</span>`;
+      return `<tr class="${rowCls}">
+        <td style="color:var(--txt3)">${i+1}</td>
+        <td><b style="${isDanger?'color:var(--red)':''}">${esc(n)}</b></td>
+        <td><span class="bk bk-sky">${esc(grp)}</span></td>
+        <td style="font-weight:900;color:var(--red)">${c.a}</td>
+        <td style="font-weight:700;color:var(--amber)">${c.t}</td>
+        <td style="font-weight:900">${tot}</td>
+        <td>${lvl}</td>
+      </tr>`;
+    }).join('')}
+    </tbody>
+  </table></div>
+  <p style="margin-top:10px;font-size:.75rem;color:var(--txt3)">إجمالي عمليات التسجيل: ${DB.records.length} · السجلات المعروضة: ${recs.length}</p>`;
+}
+
+function updateDangerCounter(cnt){
+  const dangerCount=Object.values(cnt).filter(c=>c.a>=5).length;
+  const card=document.getElementById('danger-counter-card');
+  const num=document.getElementById('danger-count');
+  if(card){card.style.display=dangerCount>0?'flex':'none';}
+  if(num){num.textContent=dangerCount;}
+}
+
+function printReport(){
+  renderReport(); // تأكد من تحديث البيانات
+  const style=`<style>
+    body{font-family:'Cairo',sans-serif;direction:rtl;color:#000;background:#fff;}
+    table{width:100%;border-collapse:collapse;font-size:12px;}
+    th{background:#1565c0;color:#fff;padding:7px 10px;text-align:right;}
+    td{padding:6px 10px;border-bottom:1px solid #ddd;}
+    .risk{background:#ffebee !important;font-weight:bold;}
+    h2{color:#1565c0;margin-bottom:4px;}
+    .meta{font-size:11px;color:#666;margin-bottom:12px;}
+    @media print{.no-print{display:none}}
+  </style>`;
+  const inst=getInst();
+  const table=document.getElementById('report-table');
+  if(!table){toast('⚠️ لا بيانات لطباعتها','wrn');return;}
+  // تلوين صفوف الخطر في الطباعة
+  const rows=table.querySelectorAll('tr.risk-row');
+  rows.forEach(r=>r.classList.add('risk'));
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>تقرير أمان</title>${style}</head><body>
+    <h2>🛡️ تطبيق أمان — تقرير الغياب والتأخر</h2>
+    <div class="meta">المؤسسة: ${inst} · التاريخ: ${nowD()} · الوقت: ${nowT()}</div>
+    ${table.outerHTML}
+  </body></html>`);
+  w.document.close();
+  setTimeout(()=>w.print(),400);
+  toast('🖨️ جاهز للطباعة / حفظ PDF','ok');
+}
+function exportCSV(){
+  if(!DB.records.length){toast('⚠️ لا بيانات','wrn');return;}
+  const rows=[['التاريخ','الوقت','الأستاذ','المادة','الفوج','غائبون','متأخرون','حاضرون','خروج اضطراري','أوفلاين']];
+  DB.records.forEach(r=>rows.push([r.dateLabel,r.timeLabel,r.teacherName,DB.teachers.find(t=>t.id===r.teacherId)?.sub||'',r.grp,r.absent.join('|'),r.tardy.join('|'),r.present.join('|'),r.justif||'',r.offline?'نعم':'لا']));
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));a.download=`amane_${new Date().toISOString().slice(0,10)}.csv`;a.click();toast('📥 تم التصدير','ok');
+}
+function exportJSON(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}));a.download=`amane_backup_${new Date().toISOString().slice(0,10)}.json`;a.click();toast('💾 تم التصدير','ok');
+}
+/* nukeRecs — محولة إلى clearAttendanceLogs */
+function nukeRecs(){clearAttendanceLogs();}
+
+/* ══════════════════════════════════════════════
+   SETTINGS
+══════════════════════════════════════════════ */
+function saveCfg(){DB.cfg={...DB.cfg,wilaya:val('cfg-w'),level:val('cfg-l'),school:val('cfg-s'),director:val('cfg-d')};save();updateHeader();updateSwitchBar();toast('✅ تم الحفظ','ok');}
+function loadCfgForm(){const s=DB.cfg;const setv=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v||'';};setv('cfg-w',s.wilaya);setv('cfg-l',s.level);setv('cfg-s',s.school);setv('cfg-d',s.director);}
+function askPush(){
+  if(!('Notification' in window)){toast('⚠️ غير مدعوم','wrn');return;}
+  Notification.requestPermission().then(p=>{if(p==='granted'){toast('✅ الإشعارات مفعّلة','ok');new Notification('🛡️ '+getInst(),{body:'تطبيق أمان جاهز',dir:'rtl'});}else toast('⚠️ تم رفض الإذن','wrn');});
+}
+function nukeAll(){if(!confirm('⚠️ مسح كل شيء بما فيه تفعيل الجهاز؟'))return;localStorage.removeItem(LS);location.reload();}
+
+/* ══════════════════════════════════════════════
+   BOOTSTRAP
+══════════════════════════════════════════════ */
+/* ══ أكواد الدخول للأولياء ══ */
+function renderCodesCard(){
+  const el=document.getElementById('codes-list-body');if(!el)return;
+  if(!DB.students.length){
+    el.innerHTML='<div class="empty"><span>📭</span><span>لم يُضف تلاميذ بعد</span></div>';
+    return;
+  }
+  el.innerHTML=`<div class="tw"><table class="tbl">
+    <thead><tr>
+      <th>#</th>
+      <th style="color:var(--gold)">🔑 الكود</th>
+      <th>اسم التلميذ</th>
+      <th>الفوج</th>
+    </tr></thead>
+    <tbody>
+    ${DB.students.map((s,i)=>`
+      <tr>
+        <td style="color:var(--txt3)">${i+1}</td>
+        <td><span style="font-size:1.1rem;font-weight:900;color:var(--gold);background:var(--gold-l);padding:3px 12px;border-radius:9px;border:1px solid rgba(255,193,7,.35);letter-spacing:2px">${s.id}</span></td>
+        <td><b>${esc(s.name)}</b></td>
+        <td><span class="bk bk-sky">${esc(s.grp)}</span></td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function printCodes(){
+  if(!DB.students.length){toast('⚠️ لا تلاميذ بعد','wrn');return;}
+  const inst=getInst();
+  const rows=DB.students.map((s,i)=>`
+    <tr style="border-bottom:1px solid #eee">
+      <td style="padding:8px 10px;color:#888">${i+1}</td>
+      <td style="padding:8px 10px;font-size:1.2rem;font-weight:900;color:#b8860b;letter-spacing:3px">${s.id}</td>
+      <td style="padding:8px 10px;font-weight:700">${s.name}</td>
+      <td style="padding:8px 10px;color:#1565c0">${s.grp}</td>
+    </tr>`).join('');
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>أكواد الدخول — أمان</title>
+  <style>
+    body{font-family:'Cairo',sans-serif;direction:rtl;color:#000;background:#fff;padding:20px}
+    h2{color:#1565c0;margin-bottom:4px}
+    .meta{font-size:11px;color:#666;margin-bottom:16px}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th{background:#1565c0;color:#fff;padding:9px 12px;text-align:right}
+    .notice{margin-top:20px;background:#fff8e1;border:1px solid #ffc107;border-radius:8px;padding:12px;font-size:12px;color:#555}
+    @media print{.no-print{display:none}}
+  </style></head><body>
+  <h2>🛡️ تطبيق أمان — أكواد دخول الأولياء</h2>
+  <div class="meta">المؤسسة: ${inst} · التاريخ: ${new Date().toLocaleDateString('ar-DZ')}</div>
+  <table>
+    <thead><tr><th>#</th><th>🔑 الكود</th><th>اسم التلميذ</th><th>الفوج</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div class="notice">
+    📌 <b>تعليمات للولي:</b> افتح تطبيق أمان ← اختر "واجهة الولي" ← أدخل الكود الذهبي المقابل لاسم ابنك.
+    يمنحك الكود رؤية إشعارات الغياب والتأخر وإرسال التبريرات مباشرةً.
+  </div>
+  </body></html>`);
+  w.document.close();
+  setTimeout(()=>w.print(),400);
+  toast('🖨️ جاهز للطباعة','ok');
+}
+
+load();
+migrateStudentIds(); // ← تحويل الأكواد العشوائية إلى رباعية تلقائياً
+migrateOldNotifs();  // ← إصلاح البيانات القديمة تلقائياً
+updateSwitchBar();
+
+if(isActivated()){
+  document.getElementById('activation-screen').style.display='none';
+  launchApp();
+} else {
+  document.getElementById('activation-screen').style.display='flex';
+  // عرض خطوة اختيار الدور فقط — بقية الخطوات مخفية
+  const adminStep=document.getElementById('act-admin-step');
+  if(adminStep)adminStep.style.display='none';
+  const teacherStep=document.getElementById('act-teacher-step');
+  if(teacherStep)teacherStep.style.display='none';
+  const parentStep=document.getElementById('act-parent-step');
+  if(parentStep)parentStep.style.display='none';
+  document.getElementById('act-role-step').style.display='block';
+  hybridOpen('act-t-dropdown');
+  hybridOpen('act-t-dropdown-qr');
+}
+</script>
+</div><!-- /app-body -->
+</body>
+</html>
